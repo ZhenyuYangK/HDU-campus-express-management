@@ -164,4 +164,88 @@
       </root>
     </mxGraphModel>
   </diagram>
+  <diagram id="req001-actors" name="跨模块账号引用">
+  <mxGraphModel page="1" pageScale="1" pageWidth="1230" pageHeight="390" background="#ffffff" grid="1" gridSize="10">
+    <root>
+      <mxCell id="0" />
+      <mxCell id="1" parent="0" />
+      <mxCell id="bg" value="" parent="1" vertex="1" style="strokeColor=none;fillColor=#ffffff;selectable=0;">
+        <mxGeometry x="0" y="0" width="1230" height="390" as="geometry" />
+      </mxCell>
+      <mxCell id="e-inbound" source="account-ref" target="inbound" parent="1" edge="1" style="edgeStyle=none;rounded=0;endArrow=none;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeWidth=2;strokeColor=#222222;">
+        <mxGeometry relative="1" as="geometry">
+          <Array as="points">
+            <mxPoint x="251" y="197" />
+            <mxPoint x="251" y="45" />
+          </Array>
+        </mxGeometry>
+      </mxCell>
+      <mxCell id="e-returns" source="account-ref" target="returns" parent="1" edge="1" style="edgeStyle=none;rounded=0;endArrow=none;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeWidth=2;strokeColor=#222222;">
+        <mxGeometry relative="1" as="geometry">
+          <Array as="points">
+            <mxPoint x="251" y="197" />
+            <mxPoint x="251" y="121" />
+          </Array>
+        </mxGeometry>
+      </mxCell>
+      <mxCell id="e-pickup" source="account-ref" target="pickup" parent="1" edge="1" style="edgeStyle=none;rounded=0;endArrow=none;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeWidth=2;strokeColor=#222222;">
+        <mxGeometry relative="1" as="geometry">
+          <Array as="points">
+            <mxPoint x="251" y="197" />
+            <mxPoint x="251" y="197" />
+          </Array>
+        </mxGeometry>
+      </mxCell>
+      <mxCell id="e-dispatch" source="account-ref" target="dispatch" parent="1" edge="1" style="edgeStyle=none;rounded=0;endArrow=none;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeWidth=2;strokeColor=#222222;">
+        <mxGeometry relative="1" as="geometry">
+          <Array as="points">
+            <mxPoint x="251" y="197" />
+            <mxPoint x="251" y="273" />
+          </Array>
+        </mxGeometry>
+      </mxCell>
+      <mxCell id="e-stats" source="account-ref" target="stats" parent="1" edge="1" style="edgeStyle=none;rounded=0;endArrow=none;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeWidth=2;strokeColor=#222222;dashed=1;">
+        <mxGeometry relative="1" as="geometry">
+          <Array as="points">
+            <mxPoint x="251" y="197" />
+            <mxPoint x="251" y="349" />
+          </Array>
+        </mxGeometry>
+      </mxCell>
+      <mxCell id="inbound" value="REQ-002　收件入库及关联" parent="1" vertex="1" style="rounded=0;strokeColor=#222222;strokeWidth=2;fillColor=#ffffff;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=22;fontColor=#000000;fontStyle=1;">
+        <mxGeometry x="799" y="19" width="415" height="52" as="geometry" />
+      </mxCell>
+      <mxCell id="inbound-label" value="归属学生、入库人、查重确认人、补关联人" parent="1" vertex="1" style="text;strokeColor=none;fillColor=none;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=20;fontColor=#000000;">
+        <mxGeometry x="254" y="8" width="542" height="34" as="geometry" />
+      </mxCell>
+      <mxCell id="returns" value="REQ-002　退件及更正记录" parent="1" vertex="1" style="rounded=0;strokeColor=#222222;strokeWidth=2;fillColor=#ffffff;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=22;fontColor=#000000;fontStyle=1;">
+        <mxGeometry x="799" y="95" width="415" height="52" as="geometry" />
+      </mxCell>
+      <mxCell id="returns-label" value="退件办理人、更正操作人" parent="1" vertex="1" style="text;strokeColor=none;fillColor=none;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=20;fontColor=#000000;">
+        <mxGeometry x="254" y="84" width="542" height="34" as="geometry" />
+      </mxCell>
+      <mxCell id="pickup" value="REQ-003　取件记录、拒收申请" parent="1" vertex="1" style="rounded=0;strokeColor=#222222;strokeWidth=2;fillColor=#ffffff;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=22;fontColor=#000000;fontStyle=1;">
+        <mxGeometry x="799" y="171" width="415" height="52" as="geometry" />
+      </mxCell>
+      <mxCell id="pickup-label" value="本人取件、提交及撤回拒收" parent="1" vertex="1" style="text;strokeColor=none;fillColor=none;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=20;fontColor=#000000;">
+        <mxGeometry x="254" y="160" width="542" height="34" as="geometry" />
+      </mxCell>
+      <mxCell id="dispatch" value="REQ-004　寄件申请及办理记录" parent="1" vertex="1" style="rounded=0;strokeColor=#222222;strokeWidth=2;fillColor=#ffffff;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=22;fontColor=#000000;fontStyle=1;">
+        <mxGeometry x="799" y="247" width="415" height="52" as="geometry" />
+      </mxCell>
+      <mxCell id="dispatch-label" value="申请人、受理人、寄出办理人、取消人、更正人" parent="1" vertex="1" style="text;strokeColor=none;fillColor=none;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=20;fontColor=#000000;">
+        <mxGeometry x="254" y="236" width="542" height="34" as="geometry" />
+      </mxCell>
+      <mxCell id="stats" value="REQ-005　统计访问（只读）" parent="1" vertex="1" style="rounded=0;strokeColor=#222222;strokeWidth=2;fillColor=#ffffff;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=22;fontColor=#000000;fontStyle=1;">
+        <mxGeometry x="799" y="323" width="415" height="52" as="geometry" />
+      </mxCell>
+      <mxCell id="stats-label" value="当前查询账号及角色" parent="1" vertex="1" style="text;strokeColor=none;fillColor=none;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=20;fontColor=#000000;">
+        <mxGeometry x="254" y="312" width="542" height="34" as="geometry" />
+      </mxCell>
+      <mxCell id="account-ref" value="公共账号&#10;account" parent="1" vertex="1" style="rounded=0;strokeColor=#222222;strokeWidth=2;fillColor=#ffffff;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=25;fontColor=#000000;fontStyle=1;">
+        <mxGeometry x="12" y="155" width="203" height="84" as="geometry" />
+      </mxCell>
+    </root>
+  </mxGraphModel>
+</diagram>
 </mxfile>
