@@ -134,9 +134,9 @@ function accountCreatePage() {
   const content = `${pageHeading(page, "首次登录须修改密码。")}
     <div class="form-layout single"><form class="form-card" id="account-create-form" novalidate>
       ${rolePicker()}<div class="form-grid">
-        <div class="field"><label for="create-account">账号<span class="required" aria-hidden="true">*</span></label><input id="create-account" name="account" value="00120003" maxlength="8" placeholder="00120001" aria-describedby="create-account-hint"><p class="field-hint" id="create-account-hint">DATA-001-01 · 8位数字，保留前导零</p></div>
+        <div class="field"><label for="create-account">账号<span class="required" aria-hidden="true">*</span></label><input id="create-account" name="account" value="00120003" placeholder="00120001" aria-describedby="create-account-hint"><p class="field-hint" id="create-account-hint">DATA-001-01 · 8位数字，保留前导零</p></div>
         <div class="field"><label for="create-name">账号姓名<span class="required" aria-hidden="true">*</span></label><input id="create-name" name="name" value="示例学生" maxlength="50"><p class="field-hint">DATA-001-02 · 最多50个字符</p></div>
-        <div class="field"><label for="create-phone">绑定手机号<span class="required" aria-hidden="true">*</span></label><input id="create-phone" name="phone" value="13800000004" inputmode="numeric" maxlength="11"><p class="field-hint">DATA-001-03 · 11位数字，不可重复</p></div>
+        <div class="field"><label for="create-phone">绑定手机号<span class="required" aria-hidden="true">*</span></label><input id="create-phone" name="phone" value="13800000004" inputmode="numeric"><p class="field-hint">DATA-001-03 · 11位数字，不可重复</p></div>
         <div class="field"><label for="create-password">初始密码<span class="required" aria-hidden="true">*</span></label><div class="input-with-action"><input id="create-password" name="password" type="password" value="${demoPassword}" minlength="8" maxlength="20" autocomplete="new-password"><button class="input-action" type="button" data-toggle-password="create-password" aria-label="显示初始密码">显示</button></div><p class="field-hint">DATA-001-04 · 8～20位，含字母和数字</p></div>
       </div>
       <div class="form-footer"><button class="button button-primary" type="submit">创建账号${icon("arrow")}</button></div>
@@ -217,7 +217,7 @@ function phoneChangePage() {
       <div class="field"><label for="phone-account">目标账号<span class="required" aria-hidden="true">*</span></label><select id="phone-account" data-account-select="phone">${accountOptions()}</select></div>
       ${identityCard("phone")}
       <label class="check-field"><input type="checkbox" id="phone-confirm" data-submit-gate="phone-submit"><span><strong>已完成线下身份核对</strong></span></label>
-      <div class="field"><label for="new-phone">新绑定手机号<span class="required" aria-hidden="true">*</span></label><input id="new-phone" name="phone" value="13800000099" inputmode="numeric" maxlength="11"><p class="field-hint">DATA-001-10 · 11位数字，不可重复</p></div>
+      <div class="field"><label for="new-phone">新绑定手机号<span class="required" aria-hidden="true">*</span></label><input id="new-phone" name="phone" value="13800000099" inputmode="numeric"><p class="field-hint">DATA-001-10 · 11位数字，不可重复</p></div>
       <div class="info-card warning" style="margin-top:20px">不修改包裹联系信息或历史业务归属。</div>
       <div class="form-footer"><button class="button button-primary" id="phone-submit" type="submit" disabled>确认变更手机号</button></div>
     </form></div>`;
@@ -253,7 +253,7 @@ function companyDrawer(mode) {
   return `<div class="overlay" aria-hidden="true"></div><aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="company-drawer-title">
     <div class="drawer-header"><h2 id="company-drawer-title">${add ? "新增快递公司" : "修改快递公司"}</h2><button class="icon-button" type="button" data-drawer-close data-route="company-list" aria-label="关闭">${icon("close")}</button></div>
     <form id="${add ? "company-add-form" : "company-edit-form"}" class="drawer-body" novalidate>
-      <div class="field"><label for="company-name">${add ? "公司名称" : "新公司名称"}<span class="required" aria-hidden="true">*</span></label><input id="company-name" name="companyName" value="${escapeHtml(value)}" maxlength="50" data-char-count="company-count" autocomplete="off"><p class="field-hint">DATA-001-11 · 1～50位，清单内唯一</p><div class="char-count" id="company-count">${value.length} / 50</div></div>
+      <div class="field"><label for="company-name">${add ? "公司名称" : "新公司名称"}<span class="required" aria-hidden="true">*</span></label><input id="company-name" name="companyName" value="${escapeHtml(value)}" data-char-count="company-count" autocomplete="off"><p class="field-hint">DATA-001-11 · 1～50位，清单内唯一</p><div class="char-count" id="company-count">${companyNameLength(value.trim())} / 50</div></div>
       ${add ? "" : '<div class="info-card warning" style="margin-top:22px">更名保留业务关联，历史业务显示当前名称。</div>'}
     </form>
     <div class="drawer-footer"><button class="button button-secondary" type="button" data-route="company-list">取消</button><button class="button button-primary" type="submit" form="${add ? "company-add-form" : "company-edit-form"}">${add ? "新增公司" : "保存修改"}</button></div>
@@ -589,11 +589,15 @@ function handlePhoneChange(form) {
   });
 }
 
+function companyNameLength(name) {
+  return Array.from(name).length;
+}
+
 function normalizedCompanyName(form) {
   const input = form.elements.companyName;
   const value = input.value.trim();
   if (!value) { setFieldError(input, "公司名称不能为空或仅含空白字符。"); input.focus(); return null; }
-  if (value.length > 50) { setFieldError(input, "去掉首尾空白后最多50个字符。"); input.focus(); return null; }
+  if (companyNameLength(value) > 50) { setFieldError(input, "去掉首尾空白后最多50个字符。"); input.focus(); return null; }
   return value;
 }
 
@@ -692,7 +696,7 @@ document.addEventListener("click", event => {
 
 document.addEventListener("input", event => {
   if (event.target.matches("[data-password-rules]")) updatePasswordRules(event.target);
-  if (event.target.matches("[data-char-count]")) document.getElementById(event.target.dataset.charCount).textContent = `${event.target.value.length} / 50`;
+  if (event.target.matches("[data-char-count]")) document.getElementById(event.target.dataset.charCount).textContent = `${companyNameLength(event.target.value.trim())} / 50`;
   if (event.target.matches("input")) setFieldError(event.target, "");
   if (event.target.form?.id === "login-form") document.getElementById("login-alert").hidden = true;
 });

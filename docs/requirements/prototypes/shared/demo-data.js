@@ -147,8 +147,8 @@ function readDemoData() {
 
 let demoData = readDemoData();
 
-function saveDemoData() {
-  if (!demoExport) sessionStorage.setItem(demoStorageKey, JSON.stringify(demoData));
+function saveDemoData(data = demoData) {
+  if (!demoExport) sessionStorage.setItem(demoStorageKey, JSON.stringify(data));
 }
 
 function refreshDemoData() {
