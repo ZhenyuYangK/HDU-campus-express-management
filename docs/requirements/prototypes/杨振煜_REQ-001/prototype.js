@@ -30,6 +30,7 @@ let selectedCompanyId = "jd";
 let demoState = "normal";
 let toastTimer;
 const demoPassword = "Demo2026";
+const loginCredentialError = "账号、绑定手机号或密码有误，请核对后重试。";
 
 async function demoDigest(value) {
   const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
@@ -101,8 +102,8 @@ function loginPage(hasError) {
       </section>
       <section class="login-panel" aria-labelledby="login-title">
         <h2 id="login-title">登录驿站</h2>
-        <div class="form-alert" id="login-alert" role="alert" ${hasError ? "" : "hidden"}>${icon("alert")}<span>账号、绑定手机号或密码有误，请核对后重试。</span></div>
         <form id="login-form" novalidate>
+          <div class="form-alert" id="login-alert" role="alert" ${hasError ? "" : "hidden"}>${icon("alert")}<span>${hasError ? loginCredentialError : ""}</span></div>
           <div class="field"><label for="login-id">账号或绑定手机号<span class="required" aria-hidden="true">*</span></label>
             <input id="login-id" name="loginId" autocomplete="username" inputmode="text" value="${hasError ? "Staff001" : ""}" placeholder="8位账号或11位手机号" ${hasError ? 'aria-invalid="true" aria-describedby="login-id-dynamic-error"' : ""}>
             ${hasError ? `<p class="field-error dynamic-error" id="login-id-dynamic-error">${icon("alert")}账号前缀仅接受小写staff或admin，且不能含首尾空白。</p>` : `<p class="field-hint">DATA-001-07 · 保留前导零</p>`}
@@ -133,6 +134,7 @@ function accountCreatePage() {
   const page = pages["account-create"];
   const content = `${pageHeading(page, "首次登录须修改密码。")}
     <div class="form-layout single"><form class="form-card" id="account-create-form" novalidate>
+      <div class="form-alert" data-account-storage-alert role="alert" hidden></div>
       ${rolePicker()}<div class="form-grid">
         <div class="field"><label for="create-account">账号<span class="required" aria-hidden="true">*</span></label><input id="create-account" name="account" value="00120003" placeholder="00120001" aria-describedby="create-account-hint"><p class="field-hint" id="create-account-hint">DATA-001-01 · 8位数字，保留前导零</p></div>
         <div class="field"><label for="create-name">账号姓名<span class="required" aria-hidden="true">*</span></label><input id="create-name" name="name" value="示例学生" maxlength="50"><p class="field-hint">DATA-001-02 · 最多50个字符</p></div>
@@ -153,6 +155,7 @@ function normalPasswordPage(route) {
   const account = demoAccountId(page.role);
   const content = `${pageHeading(page, "")}
     <div class="form-layout single"><form class="form-card" id="normal-password-form" novalidate>
+      <div class="form-alert" data-account-storage-alert role="alert" hidden></div>
       <div class="form-grid">
         <div class="field field-full"><label for="password-account">当前账号</label><input id="password-account" value="${account} · ${escapeHtml(demoData.accounts[account].name)} · ${page.role}" readonly><p class="field-hint">DATA-001-01 · 当前身份</p></div>
         <div class="field field-full"><label for="old-password">原密码<span class="required" aria-hidden="true">*</span></label><div class="input-with-action"><input id="old-password" name="oldPassword" type="password" autocomplete="current-password" placeholder="输入原密码"><button class="input-action" type="button" data-toggle-password="old-password" aria-label="显示原密码">显示</button></div><p class="field-hint">DATA-001-08</p></div>
@@ -200,6 +203,7 @@ function passwordResetPage() {
   const page = pages["password-reset"];
   const content = `${pageHeading(page, "身份核对通过后办理。")}
     <div class="form-layout single"><form class="form-card" id="password-reset-form" novalidate>
+      <div class="form-alert" data-account-storage-alert role="alert" hidden></div>
       <div class="field"><label for="reset-account">目标账号<span class="required" aria-hidden="true">*</span></label><select id="reset-account" data-account-select="reset">${accountOptions()}</select></div>
       ${identityCard("reset")}
       <label class="check-field"><input type="checkbox" id="reset-confirm" data-submit-gate="reset-submit"><span><strong>已完成线下身份核对</strong></span></label>
@@ -214,6 +218,7 @@ function phoneChangePage() {
   const page = pages["phone-change"];
   const content = `${pageHeading(page, "")}
     <div class="form-layout single"><form class="form-card" id="phone-change-form" novalidate>
+      <div class="form-alert" data-account-storage-alert role="alert" hidden></div>
       <div class="field"><label for="phone-account">目标账号<span class="required" aria-hidden="true">*</span></label><select id="phone-account" data-account-select="phone">${accountOptions()}</select></div>
       ${identityCard("phone")}
       <label class="check-field"><input type="checkbox" id="phone-confirm" data-submit-gate="phone-submit"><span><strong>已完成线下身份核对</strong></span></label>
@@ -253,6 +258,7 @@ function companyDrawer(mode) {
   return `<div class="overlay" aria-hidden="true"></div><aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="company-drawer-title">
     <div class="drawer-header"><h2 id="company-drawer-title">${add ? "新增快递公司" : "修改快递公司"}</h2><button class="icon-button" type="button" data-drawer-close data-route="company-list" aria-label="关闭">${icon("close")}</button></div>
     <form id="${add ? "company-add-form" : "company-edit-form"}" class="drawer-body" novalidate>
+      <div id="company-storage-alert" class="form-alert" role="alert" hidden></div>
       <div class="field"><label for="company-name">${add ? "公司名称" : "新公司名称"}<span class="required" aria-hidden="true">*</span></label><input id="company-name" name="companyName" value="${escapeHtml(value)}" data-char-count="company-count" autocomplete="off"><p class="field-hint">DATA-001-11 · 1～50位，清单内唯一</p><div class="char-count" id="company-count">${companyNameLength(value.trim())} / 50</div></div>
       ${add ? "" : '<div class="info-card warning" style="margin-top:22px">更名保留业务关联，历史业务显示当前名称。</div>'}
     </form>
@@ -267,6 +273,7 @@ function companyDeleteDialog(blocked) {
   return `<div class="overlay" aria-hidden="true"></div><div class="dialog-wrap"><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="delete-title" aria-describedby="delete-description">
     <div class="dialog-icon">${icon(blocked ? "alert" : "trash")}</div><h2 id="delete-title">${blocked ? `无法删除“${name}”` : `删除“${name}”？`}</h2>
     <p id="delete-description">${blocked ? "该公司已被业务引用，记录与关联保持不变。" : "删除后不再供新业务选择；提交时将再次核对业务引用。"}</p>
+    ${blocked ? "" : '<div id="company-storage-alert" class="form-alert" role="alert" hidden></div>'}
     <div class="actions-row"><button class="button button-secondary" type="button" data-route="company-list">${blocked ? "返回清单" : "取消"}</button>${blocked ? "" : '<button class="button button-danger" type="button" id="confirm-company-delete">确认删除</button>'}</div>
     <div class="dialog-meta">${page.ui} · ${page.func} · 版本${VERSION} · 接口待设计</div>
   </section></div>`;
@@ -430,8 +437,10 @@ function submitWithFeedback(form, callback) {
 
 function handleLogin(form) {
   if (form.querySelector('[type="submit"]').disabled) return;
-  const loginAlert = document.getElementById("login-alert");
+  const loginAlert = form.querySelector("#login-alert");
+  const loginAlertMessage = loginAlert.querySelector("span");
   loginAlert.hidden = true;
+  loginAlertMessage.textContent = "";
   if (!requireFields(form, ["loginId", "password"])) return;
   const idInput = form.elements.loginId;
   const passwordInput = form.elements.password;
@@ -447,16 +456,38 @@ function handleLogin(form) {
     const digest = await demoDigest(password);
     if (!form.isConnected) return;
     if (!matched || !passwordMatches(matched[1], password, digest)) {
+      loginAlertMessage.textContent = loginCredentialError;
       loginAlert.hidden = false;
       passwordInput.focus();
       return;
     }
-    demoData.currentId = matched[0];
-    saveDemoData();
-    const { role, changeReason } = matched[1];
+    const [currentId, { role, changeReason }] = matched;
+    try {
+      saveDemoData({ ...demoData, currentId });
+    } catch {
+      loginAlertMessage.textContent = "登录状态保存失败，请重试";
+      loginAlert.hidden = false;
+      return;
+    }
+    demoData.currentId = currentId;
     if (role === "工作人员" && changeReason) window.location.hash = "password-staff";
     else enterHome(role);
   });
+}
+
+function persistAccount(form, id, record, action) {
+  const accounts = { ...demoData.accounts, [id]: record };
+  try {
+    saveDemoData({ ...demoData, accounts });
+  } catch {
+    document.getElementById("toast").hidden = true;
+    const alert = form.querySelector("[data-account-storage-alert]");
+    alert.textContent = `${action}失败，浏览器未能保存。请重试。`;
+    alert.hidden = false;
+    return false;
+  }
+  demoData.accounts = accounts;
+  return true;
 }
 
 function handleAccountCreate(form) {
@@ -484,10 +515,9 @@ function handleAccountCreate(form) {
   const record = { name: name.value.trim(), phone: phone.value, role, changeReason: "first" };
   const initialPassword = password.value;
   submitWithFeedback(form, async () => {
-    record.digest = await demoDigest(initialPassword);
+    const digest = await demoDigest(initialPassword);
     if (!form.isConnected) return;
-    demoData.accounts[id] = record;
-    saveDemoData();
+    if (!persistAccount(form, id, { ...record, digest }, "创建账号")) return;
     showToast("账号已创建。首次登录须修改密码。");
   });
 }
@@ -496,7 +526,8 @@ function handleNormalPassword(form) {
   if (!requireFields(form, ["oldPassword", "newPassword"])) return;
   const oldPassword = form.elements.oldPassword;
   const newPassword = form.elements.newPassword;
-  const account = demoData.accounts[demoAccountId(pages[currentRoute()].role)];
+  const id = demoAccountId(pages[currentRoute()].role);
+  const account = demoData.accounts[id];
   const original = oldPassword.value;
   if (!validPassword(newPassword.value)) { setFieldError(newPassword, "新密码须为8～20位，含字母和数字，不含空白字符。"); newPassword.focus(); return; }
   const replacement = newPassword.value;
@@ -508,9 +539,7 @@ function handleNormalPassword(form) {
       oldPassword.focus();
       return;
     }
-    account.digest = newDigest;
-    account.changeReason = null;
-    saveDemoData();
+    if (!persistAccount(form, id, { ...account, digest: newDigest, changeReason: null }, "修改密码")) return;
     showToast("密码修改成功");
   });
 }
@@ -553,7 +582,8 @@ function handlePasswordReset(form) {
   if (!requireFields(form, ["password"])) return;
   if (!validPassword(password.value)) { setFieldError(password, "临时密码须为8～20位，含字母和数字，不含空白字符。"); password.focus(); return; }
   const select = document.getElementById("reset-account");
-  const target = demoData.accounts[select.value];
+  const id = select.value;
+  const target = demoData.accounts[id];
   const temporary = password.value;
   submitWithFeedback(form, async () => {
     const digest = await demoDigest(temporary);
@@ -563,9 +593,7 @@ function handlePasswordReset(form) {
       password.focus();
       return;
     }
-    target.digest = digest;
-    target.changeReason = "reset";
-    saveDemoData();
+    if (!persistAccount(form, id, { ...target, digest, changeReason: "reset" }, "重置密码")) return;
     updateAccountDetails(select);
     showToast("已重置；下次登录先修改密码");
   });
@@ -577,13 +605,13 @@ function handlePhoneChange(form) {
   if (!requireFields(form, ["phone"])) return;
   if (phone.value !== phone.value.trim() || !/^\d{11}$/.test(phone.value)) { setFieldError(phone, "请输入11位数字手机号，且不能含首尾空白。"); phone.focus(); return; }
   const select = document.getElementById("phone-account");
+  const id = select.value;
   const newPhone = phone.value;
-  const occupied = Object.entries(demoData.accounts).some(([id, account]) => id !== select.value && account.phone === newPhone);
+  const occupied = Object.entries(demoData.accounts).some(([accountId, account]) => accountId !== id && account.phone === newPhone);
   if (occupied) { setFieldError(phone, "该手机号已被其他账号占用，请核对后更换。"); phone.focus(); return; }
-  const target = demoData.accounts[select.value];
+  const target = demoData.accounts[id];
   submitWithFeedback(form, () => {
-    target.phone = newPhone;
-    saveDemoData();
+    if (!persistAccount(form, id, { ...target, phone: newPhone }, "变更绑定手机号")) return;
     updateAccountDetails(select);
     showToast("绑定手机号已修改");
   });
@@ -601,18 +629,32 @@ function normalizedCompanyName(form) {
   return value;
 }
 
+function persistCompanyList(companies, action) {
+  try {
+    saveDemoData({ ...demoData, companies });
+  } catch {
+    document.getElementById("toast").hidden = true;
+    const alert = document.getElementById("company-storage-alert");
+    alert.textContent = `快递公司${action}失败，浏览器未能保存。请重试。`;
+    alert.hidden = false;
+    return;
+  }
+  demoData.companies = companies;
+  showToast(`快递公司${action}成功`);
+  window.location.hash = "company-list";
+}
+
 function handleCompanySave(form, editing) {
+  document.getElementById("company-storage-alert").hidden = true;
   const value = normalizedCompanyName(form);
   if (!value) return;
   const duplicate = demoData.companies.some(company => company.name === value && (!editing || company.id !== selectedCompanyId));
   if (duplicate) { setFieldError(form.elements.companyName, "该名称已存在于公司清单，请修改后再保存。"); form.elements.companyName.focus(); return; }
   submitWithFeedback(form, () => {
-    if (editing) {
-      demoData.companies.find(company => company.id === selectedCompanyId).name = value;
-    } else demoData.companies.push({ id: crypto.randomUUID(), name: value });
-    saveDemoData();
-    showToast(editing ? "快递公司修改成功" : "快递公司新增成功");
-    window.location.hash = "company-list";
+    const companies = editing
+      ? demoData.companies.map(company => company.id === selectedCompanyId ? { ...company, name: value } : company)
+      : [...demoData.companies, { id: crypto.randomUUID(), name: value }];
+    persistCompanyList(companies, editing ? "修改" : "新增");
   });
 }
 
@@ -625,6 +667,7 @@ function updateAccountDetails(select) {
   const confirmation = select.form.querySelector("[data-submit-gate]");
   confirmation.checked = false;
   syncSubmitGate(confirmation);
+  select.form.querySelector("[data-account-storage-alert]").hidden = true;
 }
 
 function syncSubmitGate(confirmation) {
@@ -687,10 +730,8 @@ document.addEventListener("click", event => {
       render();
       return;
     }
-    demoData.companies = demoData.companies.filter(company => company.id !== selectedCompanyId);
-    saveDemoData();
-    showToast("快递公司删除成功");
-    window.location.hash = "company-list";
+    const companies = demoData.companies.filter(company => company.id !== selectedCompanyId);
+    persistCompanyList(companies, "删除");
   }
 });
 
@@ -714,6 +755,8 @@ document.addEventListener("change", event => {
 
 document.addEventListener("submit", event => {
   event.preventDefault();
+  const storageAlert = event.target.querySelector("[data-account-storage-alert]");
+  if (storageAlert) storageAlert.hidden = true;
   const handlers = {
     "login-form": handleLogin,
     "account-create-form": handleAccountCreate,
