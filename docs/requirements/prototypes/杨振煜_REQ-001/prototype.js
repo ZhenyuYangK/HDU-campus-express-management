@@ -137,9 +137,9 @@ function accountCreatePage() {
       <div class="form-alert" data-account-storage-alert role="alert" hidden></div>
       ${rolePicker()}<div class="form-grid">
         <div class="field"><label for="create-account">账号<span class="required" aria-hidden="true">*</span></label><input id="create-account" name="account" value="00120003" placeholder="00120001" aria-describedby="create-account-hint"><p class="field-hint" id="create-account-hint">DATA-001-01 · 8位数字，保留前导零</p></div>
-        <div class="field"><label for="create-name">账号姓名<span class="required" aria-hidden="true">*</span></label><input id="create-name" name="name" value="示例学生" maxlength="50"><p class="field-hint">DATA-001-02 · 最多50个字符</p></div>
+        <div class="field"><label for="create-name">账号姓名<span class="required" aria-hidden="true">*</span></label><input id="create-name" name="name" value="示例学生"><p class="field-hint">DATA-001-02 · 去掉首尾空白后1～50个字符</p></div>
         <div class="field"><label for="create-phone">绑定手机号<span class="required" aria-hidden="true">*</span></label><input id="create-phone" name="phone" value="13800000004" inputmode="numeric"><p class="field-hint">DATA-001-03 · 11位数字，不可重复</p></div>
-        <div class="field"><label for="create-password">初始密码<span class="required" aria-hidden="true">*</span></label><div class="input-with-action"><input id="create-password" name="password" type="password" value="${demoPassword}" minlength="8" maxlength="20" autocomplete="new-password"><button class="input-action" type="button" data-toggle-password="create-password" aria-label="显示初始密码">显示</button></div><p class="field-hint">DATA-001-04 · 8～20位，含字母和数字</p></div>
+        <div class="field"><label for="create-password">初始密码<span class="required" aria-hidden="true">*</span></label><div class="input-with-action"><input id="create-password" name="password" type="password" value="${demoPassword}" minlength="8" autocomplete="new-password"><button class="input-action" type="button" data-toggle-password="create-password" aria-label="显示初始密码">显示</button></div><p class="field-hint">DATA-001-04 · 8～20个字符，含英文字母和数字，仅限半角字符，不含空白</p></div>
       </div>
       <div class="form-footer"><button class="button button-primary" type="submit">创建账号${icon("arrow")}</button></div>
     </form></div>`;
@@ -147,7 +147,7 @@ function accountCreatePage() {
 }
 
 function passwordRules() {
-  return `<div class="password-rules" aria-label="新密码格式要求"><span class="password-rule" data-rule="length">${icon("check")}8～20个字符</span><span class="password-rule" data-rule="letter-number">${icon("check")}含字母和数字</span><span class="password-rule" data-rule="space">${icon("check")}不含空白字符</span></div>`;
+  return `<div class="password-rules" aria-label="新密码格式要求"><span class="password-rule" data-rule="length">${icon("check")}8～20个字符</span><span class="password-rule" data-rule="letter-number">${icon("check")}含英文字母和数字</span><span class="password-rule" data-rule="characters">${icon("check")}<span>仅限半角字符，不含空白</span></span></div>`;
 }
 
 function normalPasswordPage(route) {
@@ -377,32 +377,54 @@ function showToast(title) {
 
 function setFieldError(input, message) {
   if (!input) return;
-  const field = input.closest(".field");
-  field?.querySelectorAll(".field-error.dynamic-error").forEach(error => error.remove());
-  input.removeAttribute("aria-invalid");
-  const oldId = input.getAttribute("aria-describedby");
-  if (oldId?.endsWith("-dynamic-error")) input.removeAttribute("aria-describedby");
-  if (!message) return;
-  input.setAttribute("aria-invalid", "true");
-  const error = document.createElement("p");
-  error.className = "field-error dynamic-error";
-  error.id = `${input.id}-dynamic-error`;
-  error.setAttribute("role", "alert");
-  error.innerHTML = `${icon("alert")}<span></span>`;
-  error.querySelector("span").textContent = message;
-  input.setAttribute("aria-describedby", error.id);
-  field?.appendChild(error);
+  const errorId = `${input.id}-dynamic-error`;
+  const descriptions = (input.getAttribute("aria-describedby") || "").split(/\s+/)
+    .filter(id => id && id !== errorId);
+  document.getElementById(errorId)?.remove();
+  if (message) {
+    input.setAttribute("aria-invalid", "true");
+    const error = document.createElement("p");
+    error.className = "field-error dynamic-error";
+    error.id = errorId;
+    error.setAttribute("role", "alert");
+    error.innerHTML = `${icon("alert")}<span></span>`;
+    error.querySelector("span").textContent = message;
+    input.closest(".field")?.appendChild(error);
+    descriptions.push(errorId);
+  } else {
+    input.removeAttribute("aria-invalid");
+  }
+  if (descriptions.length) input.setAttribute("aria-describedby", descriptions.join(" "));
+  else input.removeAttribute("aria-describedby");
+}
+
+function passwordRuleErrors(value) {
+  let characterError = "";
+  if (/\s/.test(value)) characterError = "密码不能含空白字符，请移除空白。";
+  else if (/[^\x21-\x7E]/.test(value)) characterError = "密码仅限半角字母、数字和符号，请改用半角字符。";
+  return {
+    length: value.length >= 8 && value.length <= 20 ? "" : "密码须为8～20个字符。",
+    "letter-number": /[A-Za-z]/.test(value) && /\d/.test(value) ? "" : "密码须至少含一个英文字母和一个数字。",
+    characters: characterError
+  };
+}
+
+function passwordFormatError(value) {
+  return Object.values(passwordRuleErrors(value)).find(Boolean) || "";
 }
 
 function validPassword(value) {
-  return /^[\x21-\x7E]{8,20}$/.test(value) && /[A-Za-z]/.test(value) && /\d/.test(value);
+  return !passwordFormatError(value);
 }
 
 function updatePasswordRules(input) {
   const value = input.value;
-  const card = input.closest(".field");
-  const states = { length: value.length >= 8 && value.length <= 20, "letter-number": /[A-Za-z]/.test(value) && /\d/.test(value), space: value.length > 0 && !/\s/.test(value) };
-  Object.entries(states).forEach(([rule, valid]) => card?.querySelector(`[data-rule="${rule}"]`)?.classList.toggle("valid", valid));
+  const rules = input.closest(".field").querySelector(".password-rules");
+  const errors = passwordRuleErrors(value);
+  Object.entries(errors).forEach(([rule, error]) => {
+    rules.querySelector(`[data-rule="${rule}"]`).classList.toggle("valid", Boolean(value) && !error);
+  });
+  rules.querySelector('[data-rule="characters"] span').textContent = errors.characters || "仅限半角字符，不含空白";
 }
 
 function requireFields(form, names) {
@@ -502,9 +524,12 @@ function handleAccountCreate(form) {
   const patterns = { "学生": /^\d{8}$/, "工作人员": /^staff\d{3}$/, "管理员": /^admin\d{3}$/ };
   if (account.value !== account.value.trim()) { setFieldError(account, "账号不能含首尾空白。"); account.focus(); return; }
   if (!patterns[role].test(account.value)) { setFieldError(account, `账号格式须与“${role}”角色一致，前缀使用小写。`); account.focus(); return; }
-  if (!name.value.trim()) { setFieldError(name, "账号姓名不能仅为空白字符。"); name.focus(); return; }
+  const normalizedName = name.value.trim();
+  if (!normalizedName) { setFieldError(name, "账号姓名不能仅为空白字符。"); name.focus(); return; }
+  if (Array.from(normalizedName).length > 50) { setFieldError(name, "去掉首尾空白后最多50个字符。"); name.focus(); return; }
   if (phone.value !== phone.value.trim() || !/^\d{11}$/.test(phone.value)) { setFieldError(phone, "请输入11位数字手机号，且不能含首尾空白。"); phone.focus(); return; }
-  if (!validPassword(password.value)) { setFieldError(password, "初始密码须为8～20位，含字母和数字，不含空白。"); password.focus(); return; }
+  const passwordError = passwordFormatError(password.value);
+  if (passwordError) { setFieldError(password, passwordError); password.focus(); return; }
   const duplicateAccount = Object.hasOwn(demoData.accounts, account.value);
   const duplicatePhone = Object.values(demoData.accounts).some(example => example.phone === phone.value);
   if (duplicateAccount) setFieldError(account, "该账号已存在，请更换账号。");
@@ -512,7 +537,7 @@ function handleAccountCreate(form) {
   const firstError = form.querySelector('[aria-invalid="true"]');
   if (firstError) { firstError.focus(); return; }
   const id = account.value;
-  const record = { name: name.value.trim(), phone: phone.value, role, changeReason: "first" };
+  const record = { name: normalizedName, phone: phone.value, role, changeReason: "first" };
   const initialPassword = password.value;
   submitWithFeedback(form, async () => {
     const digest = await demoDigest(initialPassword);
@@ -529,7 +554,8 @@ function handleNormalPassword(form) {
   const id = demoAccountId(pages[currentRoute()].role);
   const account = demoData.accounts[id];
   const original = oldPassword.value;
-  if (!validPassword(newPassword.value)) { setFieldError(newPassword, "新密码须为8～20位，含字母和数字，不含空白字符。"); newPassword.focus(); return; }
+  const passwordError = passwordFormatError(newPassword.value);
+  if (passwordError) { setFieldError(newPassword, passwordError); newPassword.focus(); return; }
   const replacement = newPassword.value;
   submitWithFeedback(form, async () => {
     const [oldDigest, newDigest] = await Promise.all([demoDigest(original), demoDigest(replacement)]);
@@ -548,7 +574,8 @@ function handleForcedPassword(form) {
   if (!requireFields(form, ["newPassword"])) return;
   const input = form.elements.newPassword;
   const newPassword = input.value;
-  if (!validPassword(newPassword)) { setFieldError(input, "新密码须为8～20位，含字母和数字，不含空白字符。"); input.focus(); return; }
+  const passwordError = passwordFormatError(newPassword);
+  if (passwordError) { setFieldError(input, passwordError); input.focus(); return; }
   const id = demoAccountId(pages[currentRoute()].role);
   const account = demoData.accounts[id];
   submitWithFeedback(form, async () => {
@@ -667,6 +694,7 @@ function updateAccountDetails(select) {
   const confirmation = select.form.querySelector("[data-submit-gate]");
   confirmation.checked = false;
   syncSubmitGate(confirmation);
+  if (prefix === "phone") setFieldError(select.form.elements.phone, "");
   select.form.querySelector("[data-account-storage-alert]").hidden = true;
 }
 
