@@ -642,6 +642,12 @@ function handleIntake(form) {
   const duplicate = findOpenIntake(matches);
   if (duplicate) { showIntakeDuplicate(draft, duplicate, '#intake-form [type="submit"]'); return; }
 
+  const intakeOperator = demoData.currentId;
+  if (demoData.accounts[intakeOperator]?.role !== "工作人员") {
+    showToast("请从账号登录页以工作人员身份登录后保存入库。");
+    return;
+  }
+
   submitWithFeedback(form, () => {
     const sequence = demoData.intakes.length - initialRecords.length;
     const arrivedAt = demoTimestamp();
@@ -651,11 +657,18 @@ function handleIntake(form) {
       pickupCode: String(sequence + 1235).padStart(6, "0"),
       status: "待取件",
       account: demoStudentForPhone(draft.phone),
+      intakeOperator,
       arrivedAt,
       previousIntakeId: matches.at(-1)?.id
     };
-    demoData.intakes.push(record);
-    saveDemoData();
+    const intakes = [...demoData.intakes, record];
+    try {
+      saveDemoData({ ...demoData, intakes });
+    } catch {
+      showToast("入库保存失败，浏览器未能保存。请重试。");
+      return;
+    }
+    demoData.intakes = intakes;
     window.location.hash = `intake-success/${record.id}`;
   });
 }
