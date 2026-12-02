@@ -1,0 +1,144 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<mxfile host="app.diagrams.net">
+  <diagram id="page-1" name="查询与自助取件">
+    <mxGraphModel page="1" pageScale="1" pageWidth="1200" pageHeight="425" background="#ffffff">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="2" parent="1" edge="1" style="strokeColor=#000000;strokeWidth=2;rounded=0;endArrow=none;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="515" y="92" as="sourcePoint"/>
+            <mxPoint x="305" y="131" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="3" parent="1" edge="1" style="strokeColor=#000000;strokeWidth=2;rounded=0;endArrow=none;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="685" y="92" as="sourcePoint"/>
+            <mxPoint x="895" y="131" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="4" parent="1" edge="1" style="strokeColor=#000000;strokeWidth=2;rounded=0;endArrow=none;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="305" y="207" as="sourcePoint"/>
+            <mxPoint x="305" y="342" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="5" parent="1" edge="1" style="strokeColor=#000000;strokeWidth=2;rounded=0;endArrow=none;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="895" y="207" as="sourcePoint"/>
+            <mxPoint x="895" y="342" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="6" parent="1" value="本人包裹查询" vertex="1" style="rounded=0;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;html=0;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=27;fontColor=#000000;">
+          <mxGeometry x="92" y="131" width="426" height="76" as="geometry"/>
+        </mxCell>
+        <mxCell id="7" parent="1" value="自助取件" vertex="1" style="rounded=0;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;html=0;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=27;fontColor=#000000;">
+          <mxGeometry x="682" y="131" width="426" height="76" as="geometry"/>
+        </mxCell>
+        <mxCell id="8" parent="1" value="学生查询本人包裹" vertex="1" style="rounded=0;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;html=0;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=27;fontColor=#000000;">
+          <mxGeometry x="92" y="342" width="426" height="76" as="geometry"/>
+        </mxCell>
+        <mxCell id="9" parent="1" value="自助取件核验出库" vertex="1" style="rounded=0;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;html=0;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=27;fontColor=#000000;">
+          <mxGeometry x="682" y="342" width="426" height="76" as="geometry"/>
+        </mxCell>
+        <mxCell id="10" parent="1" value="学生查询、自助取件与拒收" vertex="1" style="rounded=0;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;html=0;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=27;fontColor=#000000;">
+          <mxGeometry x="328" y="18" width="544" height="74" as="geometry"/>
+        </mxCell>
+        <mxCell id="11" parent="1" edge="1" style="strokeColor=#000000;strokeWidth=2;rounded=0;startArrow=oval;startFill=0;startSize=5;endArrow=block;endFill=1;endSize=8;"><mxGeometry relative="1" as="geometry"><mxPoint x="267" y="229" as="sourcePoint"/><mxPoint x="267" y="321" as="targetPoint"/></mxGeometry></mxCell><mxCell id="12" parent="1" edge="1" style="strokeColor=#000000;strokeWidth=2;rounded=0;startArrow=oval;startFill=0;startSize=5;endArrow=block;endFill=1;endSize=8;"><mxGeometry relative="1" as="geometry"><mxPoint x="343" y="321" as="sourcePoint"/><mxPoint x="343" y="229" as="targetPoint"/></mxGeometry></mxCell><mxCell id="13" parent="1" vertex="1" value="当前学生账号&#10;详情所选入库记录编号" style="text;html=0;whiteSpace=wrap;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontFamily=Microsoft YaHei;fontSize=20;"><mxGeometry x="17" y="245" width="240" height="62" as="geometry"/></mxCell><mxCell id="14" parent="1" vertex="1" value="本人包裹列表或详情&#10;空列表或失败原因" style="text;html=0;whiteSpace=wrap;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontFamily=Microsoft YaHei;fontSize=20;"><mxGeometry x="353" y="245" width="240" height="62" as="geometry"/></mxCell><mxCell id="15" parent="1" edge="1" style="strokeColor=#000000;strokeWidth=2;rounded=0;startArrow=oval;startFill=0;startSize=5;endArrow=block;endFill=1;endSize=8;"><mxGeometry relative="1" as="geometry"><mxPoint x="857" y="229" as="sourcePoint"/><mxPoint x="857" y="321" as="targetPoint"/></mxGeometry></mxCell><mxCell id="16" parent="1" edge="1" style="strokeColor=#000000;strokeWidth=2;rounded=0;startArrow=oval;startFill=0;startSize=5;endArrow=block;endFill=1;endSize=8;"><mxGeometry relative="1" as="geometry"><mxPoint x="933" y="321" as="sourcePoint"/><mxPoint x="933" y="229" as="targetPoint"/></mxGeometry></mxCell><mxCell id="17" parent="1" vertex="1" value="当前学生账号、取件码&#10;收件手机号后四位" style="text;html=0;whiteSpace=wrap;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontFamily=Microsoft YaHei;fontSize=20;"><mxGeometry x="607" y="245" width="240" height="62" as="geometry"/></mxCell><mxCell id="18" parent="1" vertex="1" value="取件结果&#10;成功时返回取件时间" style="text;html=0;whiteSpace=wrap;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontFamily=Microsoft YaHei;fontSize=20;"><mxGeometry x="943" y="245" width="240" height="62" as="geometry"/></mxCell></root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="page-2" name="拒收与撤回">
+    <mxGraphModel page="1" pageScale="1" pageWidth="1200" pageHeight="425" background="#ffffff">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="2" parent="1" edge="1" style="strokeColor=#000000;strokeWidth=2;rounded=0;endArrow=none;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="600" y="92" as="sourcePoint"/>
+            <mxPoint x="600" y="131" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="3" parent="1" edge="1" style="strokeColor=#000000;strokeWidth=2;rounded=0;endArrow=none;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="330" y="207" as="sourcePoint"/>
+            <mxPoint x="305" y="342" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="4" parent="1" edge="1" style="strokeColor=#000000;strokeWidth=2;rounded=0;endArrow=none;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="870" y="207" as="sourcePoint"/>
+            <mxPoint x="895" y="342" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="5" parent="1" value="拒收与撤回" vertex="1" style="rounded=0;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;html=0;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=27;fontColor=#000000;">
+          <mxGeometry x="290" y="131" width="620" height="76" as="geometry"/>
+        </mxCell>
+        <mxCell id="6" parent="1" value="学生提交拒收申请" vertex="1" style="rounded=0;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;html=0;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=27;fontColor=#000000;">
+          <mxGeometry x="92" y="342" width="426" height="76" as="geometry"/>
+        </mxCell>
+        <mxCell id="7" parent="1" value="学生撤回拒收申请" vertex="1" style="rounded=0;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;html=0;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=27;fontColor=#000000;">
+          <mxGeometry x="682" y="342" width="426" height="76" as="geometry"/>
+        </mxCell>
+        <mxCell id="8" parent="1" value="学生查询、自助取件与拒收" vertex="1" style="rounded=0;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;html=0;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=27;fontColor=#000000;">
+          <mxGeometry x="328" y="18" width="544" height="74" as="geometry"/>
+        </mxCell>
+        <mxCell id="9" parent="1" edge="1" style="strokeColor=#000000;strokeWidth=2;rounded=0;startArrow=oval;startFill=0;startSize=5;endArrow=block;endFill=1;endSize=8;"><mxGeometry relative="1" as="geometry"><mxPoint x="267" y="229" as="sourcePoint"/><mxPoint x="267" y="321" as="targetPoint"/></mxGeometry></mxCell><mxCell id="10" parent="1" edge="1" style="strokeColor=#000000;strokeWidth=2;rounded=0;startArrow=oval;startFill=0;startSize=5;endArrow=block;endFill=1;endSize=8;"><mxGeometry relative="1" as="geometry"><mxPoint x="343" y="321" as="sourcePoint"/><mxPoint x="343" y="229" as="targetPoint"/></mxGeometry></mxCell><mxCell id="11" parent="1" vertex="1" value="当前学生账号&#10;入库记录编号、拒收原因" style="text;html=0;whiteSpace=wrap;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontFamily=Microsoft YaHei;fontSize=20;"><mxGeometry x="17" y="245" width="240" height="62" as="geometry"/></mxCell><mxCell id="12" parent="1" vertex="1" value="拒收结果&#10;成功时返回申请编号和时间" style="text;html=0;whiteSpace=wrap;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontFamily=Microsoft YaHei;fontSize=20;"><mxGeometry x="353" y="245" width="240" height="62" as="geometry"/></mxCell><mxCell id="13" parent="1" edge="1" style="strokeColor=#000000;strokeWidth=2;rounded=0;startArrow=oval;startFill=0;startSize=5;endArrow=block;endFill=1;endSize=8;"><mxGeometry relative="1" as="geometry"><mxPoint x="857" y="229" as="sourcePoint"/><mxPoint x="857" y="321" as="targetPoint"/></mxGeometry></mxCell><mxCell id="14" parent="1" edge="1" style="strokeColor=#000000;strokeWidth=2;rounded=0;startArrow=oval;startFill=0;startSize=5;endArrow=block;endFill=1;endSize=8;"><mxGeometry relative="1" as="geometry"><mxPoint x="933" y="321" as="sourcePoint"/><mxPoint x="933" y="229" as="targetPoint"/></mxGeometry></mxCell><mxCell id="15" parent="1" vertex="1" value="当前学生账号&#10;当前有效拒收申请编号" style="text;html=0;whiteSpace=wrap;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontFamily=Microsoft YaHei;fontSize=20;"><mxGeometry x="607" y="245" width="240" height="62" as="geometry"/></mxCell><mxCell id="16" parent="1" vertex="1" value="撤回结果&#10;成功时间或失败原因" style="text;html=0;whiteSpace=wrap;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontFamily=Microsoft YaHei;fontSize=20;"><mxGeometry x="943" y="245" width="240" height="62" as="geometry"/></mxCell></root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="page-3" name="跨模块引用">
+    <mxGraphModel page="1" pageScale="1" pageWidth="1200" pageHeight="365" background="#ffffff">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="2" parent="1" edge="1" style="strokeColor=#000000;strokeWidth=2;rounded=0;endArrow=block;endFill=1;endSize=8;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="250" y="115" as="sourcePoint"/>
+            <mxPoint x="950" y="115" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="3" parent="1" edge="1" style="strokeColor=#000000;strokeWidth=2;rounded=0;endArrow=block;endFill=1;endSize=8;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="250" y="185" as="sourcePoint"/>
+            <mxPoint x="950" y="185" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="4" parent="1" edge="1" style="strokeColor=#000000;strokeWidth=2;rounded=0;endArrow=block;endFill=1;endSize=8;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="950" y="232" as="sourcePoint"/>
+            <mxPoint x="250" y="232" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="5" parent="1" edge="1" style="strokeColor=#000000;strokeWidth=2;rounded=0;endArrow=block;endFill=1;endSize=8;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="950" y="312" as="sourcePoint"/>
+            <mxPoint x="250" y="312" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="6" parent="1" value="公共框架" vertex="1" style="rounded=0;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;html=0;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=24;fontColor=#000000;">
+          <mxGeometry x="22" y="81" width="228" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="7" parent="1" value="收件与退件" vertex="1" style="rounded=0;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;html=0;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=24;fontColor=#000000;">
+          <mxGeometry x="22" y="170" width="228" height="78" as="geometry"/>
+        </mxCell>
+        <mxCell id="8" parent="1" value="业务统计" vertex="1" style="rounded=0;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;html=0;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=24;fontColor=#000000;">
+          <mxGeometry x="22" y="278" width="228" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="9" parent="1" value="学生查询、取件&#10;与拒收" vertex="1" style="rounded=0;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;html=0;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=24;fontColor=#000000;">
+          <mxGeometry x="950" y="81" width="228" height="267" as="geometry"/>
+        </mxCell>
+        <mxCell id="10" parent="1" value="当前账号、角色、公司及层位" vertex="1" style="text;strokeColor=none;fillColor=none;html=0;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=24;fontColor=#000000;">
+          <mxGeometry x="269" y="76" width="662" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="11" parent="1" value="入库及归属、取件凭证、退件开始与完成事实" vertex="1" style="text;strokeColor=none;fillColor=none;html=0;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=24;fontColor=#000000;">
+          <mxGeometry x="264" y="144" width="672" height="37" as="geometry"/>
+        </mxCell>
+        <mxCell id="12" parent="1" value="成功出库、有效拒收及撤回结果" vertex="1" style="text;strokeColor=none;fillColor=none;html=0;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=24;fontColor=#000000;">
+          <mxGeometry x="268" y="191" width="664" height="38" as="geometry"/>
+        </mxCell>
+        <mxCell id="13" parent="1" value="出库时刻、包裹状态、有效拒收及撤回事实" vertex="1" style="text;strokeColor=none;fillColor=none;html=0;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=24;fontColor=#000000;">
+          <mxGeometry x="268" y="271" width="664" height="38" as="geometry"/>
+        </mxCell>
+        </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
