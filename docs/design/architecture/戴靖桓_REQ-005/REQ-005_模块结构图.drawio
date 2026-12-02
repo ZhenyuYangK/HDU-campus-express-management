@@ -64,24 +64,6 @@
         <mxCell id="c114" value="当前统计期间或&#10;期间错误提示" vertex="1" parent="1" style="text;html=0;whiteSpace=wrap;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontFamily=Microsoft YaHei;fontSize=20;">
           <mxGeometry x="943" y="233" width="240" height="82" as="geometry" />
         </mxCell>
-        <mxCell id="c115" edge="1" parent="1" style="strokeColor=#000000;strokeWidth=2;rounded=0;endArrow=none;">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="278" y="444" as="sourcePoint" />
-            <mxPoint x="346" y="444" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="c116" value="模块包含关系" vertex="1" parent="1" style="text;html=0;whiteSpace=wrap;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontFamily=Microsoft YaHei;fontSize=22;">
-          <mxGeometry x="358" y="425" width="152" height="38" as="geometry" />
-        </mxCell>
-        <mxCell id="c117" edge="1" parent="1" style="strokeColor=#000000;strokeWidth=2;rounded=0;startArrow=oval;startFill=0;startSize=5;endArrow=block;endFill=1;endSize=8;">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="571" y="444" as="sourcePoint" />
-            <mxPoint x="642" y="444" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="c118" value="向下传入数据，向上返回结果" vertex="1" parent="1" style="text;html=0;whiteSpace=wrap;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontFamily=Microsoft YaHei;fontSize=20;">
-          <mxGeometry x="653" y="425" width="300" height="38" as="geometry" />
-        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
@@ -151,24 +133,6 @@
         <mxCell id="c114" value="期间取件量或&#10;来源待核对标记" vertex="1" parent="1" style="text;html=0;whiteSpace=wrap;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontFamily=Microsoft YaHei;fontSize=20;">
           <mxGeometry x="943" y="233" width="240" height="82" as="geometry" />
         </mxCell>
-        <mxCell id="c115" edge="1" parent="1" style="strokeColor=#000000;strokeWidth=2;rounded=0;endArrow=none;">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="278" y="444" as="sourcePoint" />
-            <mxPoint x="346" y="444" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="c116" value="模块包含关系" vertex="1" parent="1" style="text;html=0;whiteSpace=wrap;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontFamily=Microsoft YaHei;fontSize=22;">
-          <mxGeometry x="358" y="425" width="152" height="38" as="geometry" />
-        </mxCell>
-        <mxCell id="c117" edge="1" parent="1" style="strokeColor=#000000;strokeWidth=2;rounded=0;startArrow=oval;startFill=0;startSize=5;endArrow=block;endFill=1;endSize=8;">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="571" y="444" as="sourcePoint" />
-            <mxPoint x="642" y="444" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="c118" value="向下传入数据，向上返回结果" vertex="1" parent="1" style="text;html=0;whiteSpace=wrap;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontFamily=Microsoft YaHei;fontSize=20;">
-          <mxGeometry x="653" y="425" width="300" height="38" as="geometry" />
-        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
@@ -237,24 +201,6 @@
         </mxCell>
         <mxCell id="c114" value="期间寄件取消量或&#10;来源待核对标记" vertex="1" parent="1" style="text;html=0;whiteSpace=wrap;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontFamily=Microsoft YaHei;fontSize=20;">
           <mxGeometry x="943" y="233" width="240" height="82" as="geometry" />
-        </mxCell>
-        <mxCell id="c115" edge="1" parent="1" style="strokeColor=#000000;strokeWidth=2;rounded=0;endArrow=none;">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="278" y="444" as="sourcePoint" />
-            <mxPoint x="346" y="444" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="c116" value="模块包含关系" vertex="1" parent="1" style="text;html=0;whiteSpace=wrap;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontFamily=Microsoft YaHei;fontSize=22;">
-          <mxGeometry x="358" y="425" width="152" height="38" as="geometry" />
-        </mxCell>
-        <mxCell id="c117" edge="1" parent="1" style="strokeColor=#000000;strokeWidth=2;rounded=0;startArrow=oval;startFill=0;startSize=5;endArrow=block;endFill=1;endSize=8;">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="571" y="444" as="sourcePoint" />
-            <mxPoint x="642" y="444" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="c118" value="向下传入数据，向上返回结果" vertex="1" parent="1" style="text;html=0;whiteSpace=wrap;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontFamily=Microsoft YaHei;fontSize=20;">
-          <mxGeometry x="653" y="425" width="300" height="38" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
@@ -352,24 +298,6 @@
         <mxCell id="c120" value="期间退件完成量&#10;或来源待核对&#10;标记" vertex="1" parent="1" style="text;html=0;whiteSpace=wrap;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontFamily=Microsoft YaHei;fontSize=17;">
           <mxGeometry x="1028" y="230" width="146" height="88" as="geometry" />
         </mxCell>
-        <mxCell id="c121" edge="1" parent="1" style="strokeColor=#000000;strokeWidth=2;rounded=0;endArrow=none;">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="278" y="444" as="sourcePoint" />
-            <mxPoint x="346" y="444" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="c122" value="模块包含关系" vertex="1" parent="1" style="text;html=0;whiteSpace=wrap;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontFamily=Microsoft YaHei;fontSize=22;">
-          <mxGeometry x="358" y="425" width="152" height="38" as="geometry" />
-        </mxCell>
-        <mxCell id="c123" edge="1" parent="1" style="strokeColor=#000000;strokeWidth=2;rounded=0;startArrow=oval;startFill=0;startSize=5;endArrow=block;endFill=1;endSize=8;">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="571" y="444" as="sourcePoint" />
-            <mxPoint x="642" y="444" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="c124" value="向下传入数据，向上返回结果" vertex="1" parent="1" style="text;html=0;whiteSpace=wrap;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontFamily=Microsoft YaHei;fontSize=20;">
-          <mxGeometry x="653" y="425" width="300" height="38" as="geometry" />
-        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
@@ -439,24 +367,6 @@
         <mxCell id="c114" value="核对结论或&#10;差异记录" vertex="1" parent="1" style="text;html=0;whiteSpace=wrap;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontFamily=Microsoft YaHei;fontSize=20;">
           <mxGeometry x="943" y="233" width="240" height="82" as="geometry" />
         </mxCell>
-        <mxCell id="c115" edge="1" parent="1" style="strokeColor=#000000;strokeWidth=2;rounded=0;endArrow=none;">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="278" y="444" as="sourcePoint" />
-            <mxPoint x="346" y="444" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="c116" value="模块包含关系" vertex="1" parent="1" style="text;html=0;whiteSpace=wrap;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontFamily=Microsoft YaHei;fontSize=22;">
-          <mxGeometry x="358" y="425" width="152" height="38" as="geometry" />
-        </mxCell>
-        <mxCell id="c117" edge="1" parent="1" style="strokeColor=#000000;strokeWidth=2;rounded=0;startArrow=oval;startFill=0;startSize=5;endArrow=block;endFill=1;endSize=8;">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="571" y="444" as="sourcePoint" />
-            <mxPoint x="642" y="444" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="c118" value="向下传入数据，向上返回结果" vertex="1" parent="1" style="text;html=0;whiteSpace=wrap;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontFamily=Microsoft YaHei;fontSize=20;">
-          <mxGeometry x="653" y="425" width="300" height="38" as="geometry" />
-        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
@@ -516,15 +426,6 @@
         </mxCell>
         <mxCell id="c113" value="寄件申请、寄出及取消事实" vertex="1" parent="1" style="text;html=0;whiteSpace=wrap;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontFamily=Microsoft YaHei;fontSize=22;">
           <mxGeometry x="266" y="324" width="668" height="30" as="geometry"/>
-        </mxCell>
-        <mxCell id="c114" edge="1" parent="1" style="strokeColor=#000000;strokeWidth=2;rounded=0;endArrow=block;endFill=1;endSize=8;">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="352" y="420" as="sourcePoint"/>
-            <mxPoint x="425" y="420" as="targetPoint"/>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="c115" value="箭头指向数据使用方" vertex="1" parent="1" style="text;html=0;whiteSpace=wrap;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontFamily=Microsoft YaHei;fontSize=24;">
-          <mxGeometry x="440" y="398" width="405" height="42" as="geometry"/>
         </mxCell>
       </root>
     </mxGraphModel>

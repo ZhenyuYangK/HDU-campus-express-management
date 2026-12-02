@@ -115,36 +115,6 @@
         <mxCell id="tree-root-m02" edge="1" parent="1" source="root" style="edgeStyle=none;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=none;startArrow=none;exitX=0.8;exitY=1;entryX=0.5;entryY=0;" target="m02" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="legend" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;dashed=1;fontFamily=Microsoft YaHei;fontSize=11;" value="" vertex="1">
-          <mxGeometry height="52" width="680" x="20" y="513" as="geometry" />
-        </mxCell>
-        <mxCell id="legend-title" parent="1" style="text;html=1;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=center;verticalAlign=middle;fontColor=#000000;fontFamily=Microsoft YaHei;fontSize=11;rotation=0;" value="图例" vertex="1">
-          <mxGeometry height="18" width="40" x="28" y="519" as="geometry" />
-        </mxCell>
-        <mxCell id="legend-tree" edge="1" parent="1" style="edgeStyle=none;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=none;startArrow=none;">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="90" y="547" as="sourcePoint" />
-            <mxPoint x="160" y="547" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="legend-tree-text" parent="1" style="text;html=1;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=center;verticalAlign=middle;fontColor=#000000;fontFamily=Microsoft YaHei;fontSize=11;rotation=0;" value="模块包含关系" vertex="1">
-          <mxGeometry height="18" width="130" x="110" y="522" as="geometry" />
-        </mxCell>
-        <mxCell id="legend-data" edge="1" parent="1" style="edgeStyle=none;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.2;startArrow=oval;startSize=5;startFill=0;endArrow=block;endFill=1;endSize=6;">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="360" y="547" as="sourcePoint" />
-            <mxPoint x="430" y="547" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="legend-data-text" parent="1" style="text;html=1;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=center;verticalAlign=middle;fontColor=#000000;fontFamily=Microsoft YaHei;fontSize=11;rotation=0;" value="输入与返回信息" vertex="1">
-          <mxGeometry height="18" width="180" x="355" y="522" as="geometry" />
-        </mxCell>
-        <mxCell id="page-note" parent="1" style="text;html=1;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=center;verticalAlign=middle;fontColor=#000000;fontFamily=Microsoft YaHei;fontSize=11;rotation=0;" value="实线表示模块实现关系；实线两侧为悬置的输入、返回箭头，不连接模块框。更正经原模块业务入口回写。" vertex="1">
-          <mxGeometry height="18" width="660" x="20" y="568" as="geometry" />
-        </mxCell>
-        <mxCell id="page-meta" parent="1" style="text;html=1;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=center;verticalAlign=middle;fontColor=#000000;fontFamily=Microsoft YaHei;fontSize=11;rotation=0;" value="第17组｜收件与退件｜2026-12-01｜设计稿待评审" vertex="1">
-          <mxGeometry height="18" width="300" x="850" y="568" as="geometry" />
-        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
@@ -294,37 +264,7 @@
         <mxCell id="tree-root-m05" value="" style="edgeStyle=none;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=none;startArrow=none;exitX=0.9;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="root" target="m05">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
-        <mxCell id="legend" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;dashed=1;fontFamily=Microsoft YaHei;fontSize=11;" vertex="1" parent="1">
-          <mxGeometry x="20" y="605" width="680" height="52" as="geometry"/>
-        </mxCell>
-        <mxCell id="legend-title" value="图例" style="text;html=1;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=center;verticalAlign=middle;fontColor=#000000;fontFamily=Microsoft YaHei;fontSize=11;rotation=0;" vertex="1" parent="1">
-          <mxGeometry x="28.0" y="611" width="40" height="18" as="geometry"/>
-        </mxCell>
-        <mxCell id="legend-tree" style="edgeStyle=none;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=none;startArrow=none;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="90" y="639.0" as="sourcePoint"/>
-            <mxPoint x="160" y="639.0" as="targetPoint"/>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="legend-tree-text" value="模块包含关系" style="text;html=1;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=center;verticalAlign=middle;fontColor=#000000;fontFamily=Microsoft YaHei;fontSize=11;rotation=0;" vertex="1" parent="1">
-          <mxGeometry x="110.0" y="614" width="130" height="18" as="geometry"/>
-        </mxCell>
-        <mxCell id="legend-data" style="edgeStyle=none;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.2;startArrow=oval;startSize=5;startFill=0;endArrow=block;endFill=1;endSize=6;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="360" y="639.0" as="sourcePoint"/>
-            <mxPoint x="430" y="639.0" as="targetPoint"/>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="legend-data-text" value="输入与返回信息" style="text;html=1;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=center;verticalAlign=middle;fontColor=#000000;fontFamily=Microsoft YaHei;fontSize=11;rotation=0;" vertex="1" parent="1">
-          <mxGeometry x="355.0" y="614" width="180" height="18" as="geometry"/>
-        </mxCell>
-        <mxCell id="page-note" value="无箭头实线表示模块包含。竖向箭头表示输入与返回，退件路径中的箭头指向下一步。更正经原模块业务入口回写。" style="text;html=1;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=center;verticalAlign=middle;fontColor=#000000;fontFamily=Microsoft YaHei;fontSize=11;rotation=0;" vertex="1" parent="1">
-          <mxGeometry x="20.0" y="660" width="660" height="18" as="geometry"/>
-        </mxCell>
-        <mxCell id="page-meta" value="第17组｜收件与退件｜2026-12-02｜设计稿待评审" style="text;html=1;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=center;verticalAlign=middle;fontColor=#000000;fontFamily=Microsoft YaHei;fontSize=11;rotation=0;" vertex="1" parent="1">
-          <mxGeometry x="850.0" y="660" width="300" height="18" as="geometry"/>
-        </mxCell>
-      <mxCell id="return-student" value="学生拒收&lt;br&gt;按入库记录核对当前有效拒收申请" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;shadow=0;shadowColor=#B3B3B3;fontColor=#000000;fontFamily=Microsoft YaHei;align=center;verticalAlign=middle;fontSize=15;" vertex="1" parent="1"><mxGeometry x="60" y="432" width="395" height="52" as="geometry"/></mxCell><mxCell id="return-exception" value="人工异常&lt;br&gt;定位待取件入库记录，可无拒收申请" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;shadow=0;shadowColor=#B3B3B3;fontColor=#000000;fontFamily=Microsoft YaHei;align=center;verticalAlign=middle;fontSize=15;" vertex="1" parent="1"><mxGeometry x="60" y="498" width="395" height="52" as="geometry"/></mxCell><mxCell id="return-common" value="核对实物与退件原因后登记开始&lt;br&gt;实际退回交接后登记完成" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;shadow=0;shadowColor=#B3B3B3;fontColor=#000000;fontFamily=Microsoft YaHei;align=center;verticalAlign=middle;fontSize=15;" vertex="1" parent="1"><mxGeometry x="525" y="447" width="594" height="88" as="geometry"/></mxCell><mxCell id="return-student-to-common" value="" style="edgeStyle=none;strokeColor=#000000;strokeWidth=1.4;endArrow=block;endFill=1;exitX=1;exitY=0.5;entryX=0;entryY=.24;" edge="1" parent="1" source="return-student" target="return-common"><mxGeometry relative="1" as="geometry"/></mxCell><mxCell id="return-exception-to-common" value="" style="edgeStyle=none;strokeColor=#000000;strokeWidth=1.4;endArrow=block;endFill=1;exitX=1;exitY=0.5;entryX=0;entryY=.76;" edge="1" parent="1" source="return-exception" target="return-common"><mxGeometry relative="1" as="geometry"/></mxCell><mxCell id="return-fact-note" value="两路均由收件模块记录开始与完成。有关联申请时，学生业务模块按该申请编号更新处理状态。" style="text;html=1;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=center;verticalAlign=middle;fontColor=#000000;fontFamily=Microsoft YaHei;fontSize=15;rotation=0;" vertex="1" parent="1"><mxGeometry x="60" y="559" width="1059" height="25" as="geometry"/></mxCell><mxCell id="return-error-note" value="核对或保存失败时保留原有效状态。" style="text;html=1;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=center;verticalAlign=middle;fontColor=#000000;fontFamily=Microsoft YaHei;fontSize=15;rotation=0;" vertex="1" parent="1"><mxGeometry x="60" y="582" width="1059" height="19" as="geometry"/></mxCell></root>
+      <mxCell id="return-student" value="学生拒收&lt;br&gt;按入库记录核对当前有效拒收申请" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;shadow=0;shadowColor=#B3B3B3;fontColor=#000000;fontFamily=Microsoft YaHei;align=center;verticalAlign=middle;fontSize=15;" vertex="1" parent="1"><mxGeometry x="60" y="432" width="395" height="52" as="geometry"/></mxCell><mxCell id="return-exception" value="人工异常&lt;br&gt;定位待取件入库记录，可无拒收申请" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;shadow=0;shadowColor=#B3B3B3;fontColor=#000000;fontFamily=Microsoft YaHei;align=center;verticalAlign=middle;fontSize=15;" vertex="1" parent="1"><mxGeometry x="60" y="498" width="395" height="52" as="geometry"/></mxCell><mxCell id="return-common" value="核对实物与退件原因后登记开始&lt;br&gt;实际退回交接后登记完成" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;shadow=0;shadowColor=#B3B3B3;fontColor=#000000;fontFamily=Microsoft YaHei;align=center;verticalAlign=middle;fontSize=15;" vertex="1" parent="1"><mxGeometry x="525" y="447" width="594" height="88" as="geometry"/></mxCell><mxCell id="return-student-to-common" value="" style="edgeStyle=none;strokeColor=#000000;strokeWidth=1.4;endArrow=block;endFill=1;exitX=1;exitY=0.5;entryX=0;entryY=.24;" edge="1" parent="1" source="return-student" target="return-common"><mxGeometry relative="1" as="geometry"/></mxCell><mxCell id="return-exception-to-common" value="" style="edgeStyle=none;strokeColor=#000000;strokeWidth=1.4;endArrow=block;endFill=1;exitX=1;exitY=0.5;entryX=0;entryY=.76;" edge="1" parent="1" source="return-exception" target="return-common"><mxGeometry relative="1" as="geometry"/></mxCell></root>
     </mxGraphModel>
   </diagram>
   <diagram id="req002-cross" name="跨模块引用">
@@ -424,36 +364,6 @@
         </mxCell>
         <mxCell id="public-label-1" parent="1" style="text;html=1;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=center;verticalAlign=middle;fontColor=#000000;fontFamily=Microsoft YaHei;fontSize=10;" value="认证、权限、公共响应" vertex="1">
           <mxGeometry height="20" width="118" x="521" y="443" as="geometry" />
-        </mxCell>
-        <mxCell id="cross-legend" parent="1" style="rounded=0;fillColor=none;strokeColor=#000000;dashed=1;html=1;fontFamily=Microsoft YaHei;" value="" vertex="1">
-          <mxGeometry height="44" width="610" x="80" y="520" as="geometry" />
-        </mxCell>
-        <mxCell id="legend-link" edge="1" parent="1" style="edgeStyle=none;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=none;startArrow=none;" value="">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="120" y="552" as="sourcePoint" />
-            <mxPoint x="190" y="552" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="legend-info" edge="1" parent="1" style="edgeStyle=none;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.2;startArrow=oval;startSize=5;startFill=0;endArrow=block;endFill=1;endSize=6;" value="">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="380" y="552" as="sourcePoint" />
-            <mxPoint x="450" y="552" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="legend-title" parent="1" style="text;html=1;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=center;verticalAlign=middle;fontColor=#000000;fontFamily=Microsoft YaHei;fontSize=11;" value="图例" vertex="1">
-          <mxGeometry height="18" width="40" x="85" y="525" as="geometry" />
-        </mxCell>
-        <mxCell id="legend-link-label" parent="1" style="text;html=1;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=center;verticalAlign=middle;fontColor=#000000;fontFamily=Microsoft YaHei;fontSize=11;" value="模块连接" vertex="1">
-          <mxGeometry height="18" width="90" x="200" y="533" as="geometry" />
-        </mxCell>
-        <mxCell id="legend-info-label" parent="1" style="text;html=1;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=center;verticalAlign=middle;fontColor=#000000;fontFamily=Microsoft YaHei;fontSize=11;" value="信息流向" vertex="1">
-          <mxGeometry height="18" width="90" x="460" y="533" as="geometry" />
-        </mxCell>
-        <mxCell id="cross-note" parent="1" style="text;html=1;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=center;verticalAlign=middle;fontColor=#000000;fontFamily=Microsoft YaHei;fontSize=11;" value="本模块不复制学生拒收与撤回规则；退件开始、完成事实回传对应申请。统计仅只读业务事件。" vertex="1">
-          <mxGeometry height="18" width="660" x="30" y="575" as="geometry" />
-        </mxCell>
-        <mxCell id="cross-meta" parent="1" style="text;html=1;strokeColor=none;fillColor=none;whiteSpace=nowrap;align=center;verticalAlign=middle;fontColor=#000000;fontFamily=Microsoft YaHei;fontSize=11;" value="第17组｜收件与退件｜2026-12-01｜设计稿待评审" vertex="1">
-          <mxGeometry height="18" width="300" x="850" y="575" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>

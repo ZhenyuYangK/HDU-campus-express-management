@@ -194,27 +194,6 @@
         <mxCell id="out-label-correct" value="更正结果与留痕" vertex="1" parent="1" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontColor=#202020;fontFamily=Microsoft YaHei;html=0;align=center;verticalAlign=middle;fontSize=15;rotation=90;">
           <mxGeometry x="1023.5" y="327.5" width="117" height="25" as="geometry" />
         </mxCell>
-        <mxCell id="legend-heading" value="图例" vertex="1" parent="1" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontColor=#202020;fontFamily=Microsoft YaHei;html=0;align=center;verticalAlign=middle;fontSize=14;rotation=0;">
-          <mxGeometry x="40.0" y="480.0" width="40" height="24" as="geometry" />
-        </mxCell>
-        <mxCell id="legend-module" value="" edge="1" parent="1" style="edgeStyle=none;rounded=0;strokeColor=#202020;strokeWidth=1.4;endArrow=none;startArrow=none;">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="90" y="492" as="sourcePoint" />
-            <mxPoint x="153" y="492" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="legend-module-label" value="模块包含关系" vertex="1" parent="1" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontColor=#202020;fontFamily=Microsoft YaHei;html=0;align=center;verticalAlign=middle;fontSize=14;rotation=0;">
-          <mxGeometry x="161.0" y="480.0" width="96" height="24" as="geometry" />
-        </mxCell>
-        <mxCell id="legend-info" value="" edge="1" parent="1" style="edgeStyle=none;rounded=0;strokeColor=#202020;strokeWidth=1.25;startArrow=oval;startSize=5;startFill=0;endArrow=block;endSize=6;endFill=1;">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="300" y="492" as="sourcePoint" />
-            <mxPoint x="363" y="492" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="legend-info-label" value="输入与返回信息" vertex="1" parent="1" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontColor=#202020;fontFamily=Microsoft YaHei;html=0;align=center;verticalAlign=middle;fontSize=14;rotation=0;">
-          <mxGeometry x="371.0" y="480.0" width="110" height="24" as="geometry" />
-        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
@@ -297,27 +276,6 @@
         </mxCell>
         <mxCell id="result-label-statistics" value="寄出、取消完成事件" vertex="1" parent="1" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontColor=#202020;fontFamily=Microsoft YaHei;html=0;align=center;verticalAlign=middle;fontSize=14;rotation=0;">
           <mxGeometry x="747.0" y="240.0" width="138" height="24" as="geometry" />
-        </mxCell>
-        <mxCell id="legend-heading" value="图例" vertex="1" parent="1" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontColor=#202020;fontFamily=Microsoft YaHei;html=0;align=center;verticalAlign=middle;fontSize=14;rotation=0;">
-          <mxGeometry x="40.0" y="426.0" width="40" height="24" as="geometry" />
-        </mxCell>
-        <mxCell id="legend-module" value="" edge="1" parent="1" style="edgeStyle=none;rounded=0;strokeColor=#202020;strokeWidth=1.4;endArrow=none;startArrow=none;">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="90" y="438" as="sourcePoint" />
-            <mxPoint x="153" y="438" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="legend-module-label" value="模块协作关系" vertex="1" parent="1" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontColor=#202020;fontFamily=Microsoft YaHei;html=0;align=center;verticalAlign=middle;fontSize=14;rotation=0;">
-          <mxGeometry x="161.0" y="426.0" width="96" height="24" as="geometry" />
-        </mxCell>
-        <mxCell id="legend-info" value="" edge="1" parent="1" style="edgeStyle=none;rounded=0;strokeColor=#202020;strokeWidth=1.25;startArrow=oval;startSize=5;startFill=0;endArrow=block;endSize=6;endFill=1;">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="300" y="438" as="sourcePoint" />
-            <mxPoint x="363" y="438" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="legend-info-label" value="信息传递方向" vertex="1" parent="1" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontColor=#202020;fontFamily=Microsoft YaHei;html=0;align=center;verticalAlign=middle;fontSize=14;rotation=0;">
-          <mxGeometry x="378.0" y="426.0" width="96" height="24" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
