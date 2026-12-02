@@ -262,88 +262,88 @@
   <diagram id="references" name="跨模块引用">
     <mxGraphModel grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="515" math="0" shadow="0" background="#ffffff">
       <root>
-        <mxCell id="0" />
-        <mxCell id="1" parent="0" />
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
         <mxCell id="link-req002" source="public" target="req002" style="noEdgeStyle=1;strokeColor=#000000;strokeWidth=1.8;rounded=0;startArrow=none;endArrow=none;exitX=0.13;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry" />
+          <mxGeometry relative="1" as="geometry"/>
         </mxCell>
         <mxCell id="link-req003" source="public" target="req003" style="noEdgeStyle=1;strokeColor=#000000;strokeWidth=1.8;rounded=0;startArrow=none;endArrow=none;exitX=0.38;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry" />
+          <mxGeometry relative="1" as="geometry"/>
         </mxCell>
         <mxCell id="link-req004" source="public" target="req004" style="noEdgeStyle=1;strokeColor=#000000;strokeWidth=1.8;rounded=0;startArrow=none;endArrow=none;exitX=0.62;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry" />
+          <mxGeometry relative="1" as="geometry"/>
         </mxCell>
         <mxCell id="link-req005" source="public" target="req005" style="noEdgeStyle=1;strokeColor=#000000;strokeWidth=1.8;rounded=0;startArrow=none;endArrow=none;exitX=0.87;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry" />
+          <mxGeometry relative="1" as="geometry"/>
         </mxCell>
         <mxCell id="data-1" style="strokeColor=#000000;strokeWidth=1.8;rounded=0;startArrow=oval;startSize=6;startFill=0;endArrow=block;endSize=7;endFill=1;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="444.71" y="137.24" as="sourcePoint" />
-            <mxPoint x="204.39" y="400.1" as="targetPoint" />
+            <mxPoint x="444.71" y="137.24" as="sourcePoint"/>
+            <mxPoint x="204.39" y="400.1" as="targetPoint"/>
           </mxGeometry>
         </mxCell>
         <mxCell id="label-1" value="当前账号、角色、公司、层位&lt;br&gt;匹配结果（归属账号／未唯一匹配）" style="text;strokeColor=none;fillColor=none;rotation=-47.565;html=1;whiteSpace=nowrap;align=center;verticalAlign=middle;fontColor=#000000;fontFamily=Microsoft YaHei;fontSize=20;" vertex="1" parent="1">
-          <mxGeometry x="185" y="256" width="348" height="55" as="geometry" />
+          <mxGeometry x="185" y="256" width="348" height="55" as="geometry"/>
         </mxCell>
         <mxCell id="data-2" style="strokeColor=#000000;strokeWidth=1.8;rounded=0;startArrow=oval;startSize=6;startFill=0;endArrow=block;endSize=7;endFill=1;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="173.39" y="371.76" as="sourcePoint" />
-            <mxPoint x="413.71" y="108.9" as="targetPoint" />
+            <mxPoint x="173.39" y="371.76" as="sourcePoint"/>
+            <mxPoint x="413.71" y="108.9" as="targetPoint"/>
           </mxGeometry>
         </mxCell>
         <mxCell id="label-2" value="完整收件手机号&lt;br&gt;收件侧公司引用情况" style="text;strokeColor=none;fillColor=none;rotation=-47.565;html=1;whiteSpace=nowrap;align=center;verticalAlign=middle;fontColor=#000000;fontFamily=Microsoft YaHei;fontSize=22;" vertex="1" parent="1">
-          <mxGeometry x="146.5" y="192" width="225" height="55" as="geometry" />
+          <mxGeometry x="146.5" y="192" width="225" height="55" as="geometry"/>
         </mxCell>
         <mxCell id="data-3" style="strokeColor=#000000;strokeWidth=1.8;rounded=0;startArrow=oval;startSize=6;startFill=0;endArrow=block;endSize=7;endFill=1;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="563.26" y="129.67" as="sourcePoint" />
-            <mxPoint x="476.21" y="392.53" as="targetPoint" />
+            <mxPoint x="563.26" y="129.67" as="sourcePoint"/>
+            <mxPoint x="476.21" y="392.53" as="targetPoint"/>
           </mxGeometry>
         </mxCell>
         <mxCell id="label-3" value="当前账号、角色、公司、层位" style="text;strokeColor=none;fillColor=none;rotation=-71.677;html=1;whiteSpace=nowrap;align=center;verticalAlign=middle;fontColor=#000000;fontFamily=Microsoft YaHei;fontSize=22;" vertex="1" parent="1">
-          <mxGeometry x="380.37" y="251.45" width="311" height="30" as="geometry" />
+          <mxGeometry x="380.37" y="251.45" width="311" height="30" as="geometry"/>
         </mxCell>
         <mxCell id="data-4" style="strokeColor=#000000;strokeWidth=1.8;rounded=0;startArrow=oval;startSize=6;startFill=0;endArrow=block;endSize=7;endFill=1;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="635.98" y="129.35" as="sourcePoint" />
-            <mxPoint x="718.34" y="392.21" as="targetPoint" />
+            <mxPoint x="635.98" y="129.35" as="sourcePoint"/>
+            <mxPoint x="718.34" y="392.21" as="targetPoint"/>
           </mxGeometry>
         </mxCell>
         <mxCell id="label-4" value="账号、角色、公司清单" style="text;strokeColor=none;fillColor=none;rotation=72.601;html=1;whiteSpace=nowrap;align=center;verticalAlign=middle;fontColor=#000000;fontFamily=Microsoft YaHei;fontSize=23;" vertex="1" parent="1">
-          <mxGeometry x="539.94" y="250.86" width="242.0" height="30" as="geometry" />
+          <mxGeometry x="539.94" y="250.86" width="242.0" height="30" as="geometry"/>
         </mxCell>
         <mxCell id="data-5" style="strokeColor=#000000;strokeWidth=1.8;rounded=0;startArrow=oval;startSize=6;startFill=0;endArrow=block;endSize=7;endFill=1;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="758.42" y="379.65" as="sourcePoint" />
-            <mxPoint x="676.06" y="116.79" as="targetPoint" />
+            <mxPoint x="758.42" y="379.65" as="sourcePoint"/>
+            <mxPoint x="676.06" y="116.79" as="targetPoint"/>
           </mxGeometry>
         </mxCell>
         <mxCell id="label-5" value="寄件侧公司引用情况" style="text;strokeColor=none;fillColor=none;rotation=72.601;html=1;whiteSpace=nowrap;align=center;verticalAlign=middle;fontColor=#000000;fontFamily=Microsoft YaHei;fontSize=23;" vertex="1" parent="1">
-          <mxGeometry x="623.96" y="228.14" width="219.0" height="30" as="geometry" />
+          <mxGeometry x="623.96" y="228.14" width="219.0" height="30" as="geometry"/>
         </mxCell>
         <mxCell id="data-6" style="strokeColor=#000000;strokeWidth=1.8;rounded=0;startArrow=oval;startSize=6;startFill=0;endArrow=block;endSize=7;endFill=1;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="755.69" y="137.31" as="sourcePoint" />
-            <mxPoint x="998.35" y="400.17" as="targetPoint" />
+            <mxPoint x="755.69" y="137.31" as="sourcePoint"/>
+            <mxPoint x="998.35" y="400.17" as="targetPoint"/>
           </mxGeometry>
         </mxCell>
-        <mxCell id="label-6" value="账号、角色、公司名称" style="text;strokeColor=none;fillColor=none;rotation=47.288;html=1;whiteSpace=nowrap;align=center;verticalAlign=middle;fontColor=#000000;fontFamily=Microsoft YaHei;fontSize=23;" vertex="1" parent="1">
-          <mxGeometry x="743.53" y="265.28" width="242.0" height="30" as="geometry" />
+        <mxCell id="label-6" value="当前账号、固定角色" style="text;strokeColor=none;fillColor=none;rotation=47.288;html=1;whiteSpace=nowrap;align=center;verticalAlign=middle;fontColor=#000000;fontFamily=Microsoft YaHei;fontSize=23;" vertex="1" parent="1">
+          <mxGeometry x="743.53" y="265.28" width="242.0" height="30" as="geometry"/>
         </mxCell>
         <mxCell id="public" value="公共框架与系统集成" style="rounded=0;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;html=1;whiteSpace=nowrap;align=center;verticalAlign=middle;fontColor=#000000;fontFamily=Microsoft YaHei;fontSize=27;" vertex="1" parent="1">
-          <mxGeometry x="415.0" y="22" width="370" height="64" as="geometry" />
+          <mxGeometry x="415.0" y="22" width="370" height="64" as="geometry"/>
         </mxCell>
         <mxCell id="req002" value="收件与退件" style="rounded=0;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;html=1;whiteSpace=nowrap;align=center;verticalAlign=middle;fontColor=#000000;fontFamily=Microsoft YaHei;fontSize=25;" vertex="1" parent="1">
-          <mxGeometry x="36.5" y="423" width="237" height="64" as="geometry" />
+          <mxGeometry x="36.5" y="423" width="237" height="64" as="geometry"/>
         </mxCell>
         <mxCell id="req003" value="查询、取件与拒收" style="rounded=0;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;html=1;whiteSpace=nowrap;align=center;verticalAlign=middle;fontColor=#000000;fontFamily=Microsoft YaHei;fontSize=25;" vertex="1" parent="1">
-          <mxGeometry x="319.0" y="423" width="250" height="64" as="geometry" />
+          <mxGeometry x="319.0" y="423" width="250" height="64" as="geometry"/>
         </mxCell>
         <mxCell id="req004" value="寄件与取消" style="rounded=0;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;html=1;whiteSpace=nowrap;align=center;verticalAlign=middle;fontColor=#000000;fontFamily=Microsoft YaHei;fontSize=25;" vertex="1" parent="1">
-          <mxGeometry x="631.5" y="423" width="237" height="64" as="geometry" />
+          <mxGeometry x="631.5" y="423" width="237" height="64" as="geometry"/>
         </mxCell>
         <mxCell id="req005" value="业务统计" style="rounded=0;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;html=1;whiteSpace=nowrap;align=center;verticalAlign=middle;fontColor=#000000;fontFamily=Microsoft YaHei;fontSize=25;" vertex="1" parent="1">
-          <mxGeometry x="929.5" y="423" width="237" height="64" as="geometry" />
+          <mxGeometry x="929.5" y="423" width="237" height="64" as="geometry"/>
         </mxCell>
       </root>
     </mxGraphModel>
