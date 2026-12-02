@@ -1,0 +1,325 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" pages="2">
+  <diagram id="req004-structure" name="寄件模块结构">
+    <mxGraphModel grid="0" gridSize="10" guides="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="524" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="shipping" value="校园快递管理系统寄件模块" vertex="1" parent="1" style="rounded=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#202020;strokeWidth=1.5;fontColor=#202020;fontFamily=Microsoft YaHei;html=0;align=center;verticalAlign=middle;fontSize=22;rotation=0;">
+          <mxGeometry x="422" y="26" width="356" height="61" as="geometry" />
+        </mxCell>
+        <mxCell id="apply-query" value="申请与查询" vertex="1" parent="1" style="rounded=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#202020;strokeWidth=1.5;fontColor=#202020;fontFamily=Microsoft YaHei;html=0;align=center;verticalAlign=middle;fontSize=20;rotation=0;">
+          <mxGeometry x="126" y="143" width="194" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="operation" value="寄件办理" vertex="1" parent="1" style="rounded=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#202020;strokeWidth=1.5;fontColor=#202020;fontFamily=Microsoft YaHei;html=0;align=center;verticalAlign=middle;fontSize=20;rotation=0;">
+          <mxGeometry x="678" y="143" width="194" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="shipping-apply-query" value="" edge="1" parent="1" source="shipping" target="apply-query" style="edgeStyle=none;rounded=0;strokeColor=#202020;strokeWidth=1.4;endArrow=none;startArrow=none;exitX=0.19;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="shipping-operation" value="" edge="1" parent="1" source="shipping" target="operation" style="edgeStyle=none;rounded=0;strokeColor=#202020;strokeWidth=1.4;endArrow=none;startArrow=none;exitX=0.8;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="apply" value="寄件申请" vertex="1" parent="1" style="rounded=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#202020;strokeWidth=1.5;fontColor=#202020;fontFamily=Microsoft YaHei;html=0;align=center;verticalAlign=middle;fontSize=18;rotation=0;">
+          <mxGeometry x="57" y="402" width="154" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="module-apply" value="" edge="1" parent="1" source="apply-query" target="apply" style="edgeStyle=none;rounded=0;strokeColor=#202020;strokeWidth=1.4;endArrow=none;startArrow=none;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="223" y="215" />
+              <mxPoint x="134" y="215" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="in-apply" value="" edge="1" parent="1" style="edgeStyle=none;rounded=0;strokeColor=#202020;strokeWidth=1.25;startArrow=oval;startSize=5;startFill=0;endArrow=block;endSize=6;endFill=1;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="120" y="250" as="sourcePoint" />
+            <mxPoint x="120" y="311" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="out-apply" value="" edge="1" parent="1" style="edgeStyle=none;rounded=0;strokeColor=#202020;strokeWidth=1.25;startArrow=oval;startSize=5;startFill=0;endArrow=block;endSize=6;endFill=1;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="148" y="371" as="sourcePoint" />
+            <mxPoint x="148" y="310" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="in-label-apply" value="寄件申请信息" vertex="1" parent="1" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontColor=#202020;fontFamily=Microsoft YaHei;html=0;align=center;verticalAlign=middle;fontSize=15;rotation=90;">
+          <mxGeometry x="52.0" y="268.5" width="102" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="out-label-apply" value="申请编号与状态" vertex="1" parent="1" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontColor=#202020;fontFamily=Microsoft YaHei;html=0;align=center;verticalAlign=middle;fontSize=15;rotation=90;">
+          <mxGeometry x="106.5" y="327.5" width="117" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="query" value="寄件查询" vertex="1" parent="1" style="rounded=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#202020;strokeWidth=1.5;fontColor=#202020;fontFamily=Microsoft YaHei;html=0;align=center;verticalAlign=middle;fontSize=18;rotation=0;">
+          <mxGeometry x="235" y="402" width="154" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="module-query" value="" edge="1" parent="1" source="apply-query" target="query" style="edgeStyle=none;rounded=0;strokeColor=#202020;strokeWidth=1.4;endArrow=none;startArrow=none;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="223" y="215" />
+              <mxPoint x="312" y="215" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="in-query" value="" edge="1" parent="1" style="edgeStyle=none;rounded=0;strokeColor=#202020;strokeWidth=1.25;startArrow=oval;startSize=5;startFill=0;endArrow=block;endSize=6;endFill=1;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="298" y="250" as="sourcePoint" />
+            <mxPoint x="298" y="311" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="out-query" value="" edge="1" parent="1" style="edgeStyle=none;rounded=0;strokeColor=#202020;strokeWidth=1.25;startArrow=oval;startSize=5;startFill=0;endArrow=block;endSize=6;endFill=1;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="326" y="371" as="sourcePoint" />
+            <mxPoint x="326" y="310" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="in-label-query" value="查询条件或编号" vertex="1" parent="1" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontColor=#202020;fontFamily=Microsoft YaHei;html=0;align=center;verticalAlign=middle;fontSize=15;rotation=90;">
+          <mxGeometry x="222.5" y="268.5" width="117" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="out-label-query" value="寄件列表或进展" vertex="1" parent="1" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontColor=#202020;fontFamily=Microsoft YaHei;html=0;align=center;verticalAlign=middle;fontSize=15;rotation=90;">
+          <mxGeometry x="284.5" y="327.5" width="117" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="accept" value="寄件受理" vertex="1" parent="1" style="rounded=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#202020;strokeWidth=1.5;fontColor=#202020;fontFamily=Microsoft YaHei;html=0;align=center;verticalAlign=middle;fontSize=18;rotation=0;">
+          <mxGeometry x="422" y="402" width="154" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="module-accept" value="" edge="1" parent="1" source="operation" target="accept" style="edgeStyle=none;rounded=0;strokeColor=#202020;strokeWidth=1.4;endArrow=none;startArrow=none;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="775" y="215" />
+              <mxPoint x="499" y="215" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="in-accept" value="" edge="1" parent="1" style="edgeStyle=none;rounded=0;strokeColor=#202020;strokeWidth=1.25;startArrow=oval;startSize=5;startFill=0;endArrow=block;endSize=6;endFill=1;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="485" y="250" as="sourcePoint" />
+            <mxPoint x="485" y="311" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="out-accept" value="" edge="1" parent="1" style="edgeStyle=none;rounded=0;strokeColor=#202020;strokeWidth=1.25;startArrow=oval;startSize=5;startFill=0;endArrow=block;endSize=6;endFill=1;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="513" y="371" as="sourcePoint" />
+            <mxPoint x="513" y="310" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="in-label-accept" value="编号与核对结果" vertex="1" parent="1" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontColor=#202020;fontFamily=Microsoft YaHei;html=0;align=center;verticalAlign=middle;fontSize=15;rotation=90;">
+          <mxGeometry x="409.5" y="268.5" width="117" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="out-label-accept" value="受理结果与时间" vertex="1" parent="1" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontColor=#202020;fontFamily=Microsoft YaHei;html=0;align=center;verticalAlign=middle;fontSize=15;rotation=90;">
+          <mxGeometry x="471.5" y="327.5" width="117" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="ship" value="寄出登记" vertex="1" parent="1" style="rounded=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#202020;strokeWidth=1.5;fontColor=#202020;fontFamily=Microsoft YaHei;html=0;align=center;verticalAlign=middle;fontSize=18;rotation=0;">
+          <mxGeometry x="606" y="402" width="154" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="module-ship" value="" edge="1" parent="1" source="operation" target="ship" style="edgeStyle=none;rounded=0;strokeColor=#202020;strokeWidth=1.4;endArrow=none;startArrow=none;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="775" y="215" />
+              <mxPoint x="683" y="215" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="in-ship" value="" edge="1" parent="1" style="edgeStyle=none;rounded=0;strokeColor=#202020;strokeWidth=1.25;startArrow=oval;startSize=5;startFill=0;endArrow=block;endSize=6;endFill=1;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="669" y="250" as="sourcePoint" />
+            <mxPoint x="669" y="311" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="out-ship" value="" edge="1" parent="1" style="edgeStyle=none;rounded=0;strokeColor=#202020;strokeWidth=1.25;startArrow=oval;startSize=5;startFill=0;endArrow=block;endSize=6;endFill=1;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="697" y="371" as="sourcePoint" />
+            <mxPoint x="697" y="310" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="in-label-ship" value="编号及运单资料" vertex="1" parent="1" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontColor=#202020;fontFamily=Microsoft YaHei;html=0;align=center;verticalAlign=middle;fontSize=15;rotation=90;">
+          <mxGeometry x="593.5" y="268.5" width="117" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="out-label-ship" value="寄出结果与时间" vertex="1" parent="1" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontColor=#202020;fontFamily=Microsoft YaHei;html=0;align=center;verticalAlign=middle;fontSize=15;rotation=90;">
+          <mxGeometry x="655.5" y="327.5" width="117" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="cancel" value="寄件取消" vertex="1" parent="1" style="rounded=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#202020;strokeWidth=1.5;fontColor=#202020;fontFamily=Microsoft YaHei;html=0;align=center;verticalAlign=middle;fontSize=18;rotation=0;">
+          <mxGeometry x="790" y="402" width="154" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="module-cancel" value="" edge="1" parent="1" source="operation" target="cancel" style="edgeStyle=none;rounded=0;strokeColor=#202020;strokeWidth=1.4;endArrow=none;startArrow=none;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="775" y="215" />
+              <mxPoint x="867" y="215" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="in-cancel" value="" edge="1" parent="1" style="edgeStyle=none;rounded=0;strokeColor=#202020;strokeWidth=1.25;startArrow=oval;startSize=5;startFill=0;endArrow=block;endSize=6;endFill=1;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="853" y="250" as="sourcePoint" />
+            <mxPoint x="853" y="311" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="out-cancel" value="" edge="1" parent="1" style="edgeStyle=none;rounded=0;strokeColor=#202020;strokeWidth=1.25;startArrow=oval;startSize=5;startFill=0;endArrow=block;endSize=6;endFill=1;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="881" y="371" as="sourcePoint" />
+            <mxPoint x="881" y="310" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="in-label-cancel" value="编号与取消信息" vertex="1" parent="1" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontColor=#202020;fontFamily=Microsoft YaHei;html=0;align=center;verticalAlign=middle;fontSize=15;rotation=90;">
+          <mxGeometry x="777.5" y="268.5" width="117" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="out-label-cancel" value="取消结果与时间" vertex="1" parent="1" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontColor=#202020;fontFamily=Microsoft YaHei;html=0;align=center;verticalAlign=middle;fontSize=15;rotation=90;">
+          <mxGeometry x="839.5" y="327.5" width="117" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="correct" value="寄件更正" vertex="1" parent="1" style="rounded=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#202020;strokeWidth=1.5;fontColor=#202020;fontFamily=Microsoft YaHei;html=0;align=center;verticalAlign=middle;fontSize=18;rotation=0;">
+          <mxGeometry x="974" y="402" width="154" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="module-correct" value="" edge="1" parent="1" source="operation" target="correct" style="edgeStyle=none;rounded=0;strokeColor=#202020;strokeWidth=1.4;endArrow=none;startArrow=none;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="775" y="215" />
+              <mxPoint x="1051" y="215" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="in-correct" value="" edge="1" parent="1" style="edgeStyle=none;rounded=0;strokeColor=#202020;strokeWidth=1.25;startArrow=oval;startSize=5;startFill=0;endArrow=block;endSize=6;endFill=1;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1037" y="250" as="sourcePoint" />
+            <mxPoint x="1037" y="311" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="out-correct" value="" edge="1" parent="1" style="edgeStyle=none;rounded=0;strokeColor=#202020;strokeWidth=1.25;startArrow=oval;startSize=5;startFill=0;endArrow=block;endSize=6;endFill=1;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1065" y="371" as="sourcePoint" />
+            <mxPoint x="1065" y="310" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="in-label-correct" value="编号与更正信息" vertex="1" parent="1" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontColor=#202020;fontFamily=Microsoft YaHei;html=0;align=center;verticalAlign=middle;fontSize=15;rotation=90;">
+          <mxGeometry x="961.5" y="268.5" width="117" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="out-label-correct" value="更正结果与留痕" vertex="1" parent="1" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontColor=#202020;fontFamily=Microsoft YaHei;html=0;align=center;verticalAlign=middle;fontSize=15;rotation=90;">
+          <mxGeometry x="1023.5" y="327.5" width="117" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-heading" value="图例" vertex="1" parent="1" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontColor=#202020;fontFamily=Microsoft YaHei;html=0;align=center;verticalAlign=middle;fontSize=14;rotation=0;">
+          <mxGeometry x="40.0" y="480.0" width="40" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-module" value="" edge="1" parent="1" style="edgeStyle=none;rounded=0;strokeColor=#202020;strokeWidth=1.4;endArrow=none;startArrow=none;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="90" y="492" as="sourcePoint" />
+            <mxPoint x="153" y="492" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="legend-module-label" value="模块包含关系" vertex="1" parent="1" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontColor=#202020;fontFamily=Microsoft YaHei;html=0;align=center;verticalAlign=middle;fontSize=14;rotation=0;">
+          <mxGeometry x="161.0" y="480.0" width="96" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-info" value="" edge="1" parent="1" style="edgeStyle=none;rounded=0;strokeColor=#202020;strokeWidth=1.25;startArrow=oval;startSize=5;startFill=0;endArrow=block;endSize=6;endFill=1;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="300" y="492" as="sourcePoint" />
+            <mxPoint x="363" y="492" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="legend-info-label" value="输入与返回信息" vertex="1" parent="1" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontColor=#202020;fontFamily=Microsoft YaHei;html=0;align=center;verticalAlign=middle;fontSize=14;rotation=0;">
+          <mxGeometry x="371.0" y="480.0" width="110" height="24" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="req004-dependencies" name="跨模块引用">
+    <mxGraphModel grid="0" gridSize="10" guides="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="470" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="identity" value="账号与权限" vertex="1" parent="1" style="rounded=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#202020;strokeWidth=1.5;fontColor=#202020;fontFamily=Microsoft YaHei;html=0;align=center;verticalAlign=middle;fontSize=20;rotation=0;">
+          <mxGeometry x="42" y="72" width="222" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="company" value="快递公司资料" vertex="1" parent="1" style="rounded=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#202020;strokeWidth=1.5;fontColor=#202020;fontFamily=Microsoft YaHei;html=0;align=center;verticalAlign=middle;fontSize=20;rotation=0;">
+          <mxGeometry x="42" y="296" width="222" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="shipping" value="寄件模块" vertex="1" parent="1" style="rounded=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#202020;strokeWidth=1.5;fontColor=#202020;fontFamily=Microsoft YaHei;html=0;align=center;verticalAlign=middle;fontSize=23;rotation=0;">
+          <mxGeometry x="504" y="53" width="192" height="328" as="geometry" />
+        </mxCell>
+        <mxCell id="statistics" value="统计模块" vertex="1" parent="1" style="rounded=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#202020;strokeWidth=1.5;fontColor=#202020;fontFamily=Microsoft YaHei;html=0;align=center;verticalAlign=middle;fontSize=20;rotation=0;">
+          <mxGeometry x="936" y="184" width="222" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="link-identity" value="" edge="1" parent="1" source="identity" target="shipping" style="edgeStyle=none;rounded=0;strokeColor=#202020;strokeWidth=1.4;endArrow=none;startArrow=none;exitX=1;exitY=0.5;entryX=0;entryY=0.15853658536585366;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="request-identity" value="" edge="1" parent="1" style="edgeStyle=none;rounded=0;strokeColor=#202020;strokeWidth=1.25;startArrow=oval;startSize=5;startFill=0;endArrow=block;endSize=6;endFill=1;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="468" y="88" as="sourcePoint" />
+            <mxPoint x="300" y="88" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="result-identity" value="" edge="1" parent="1" style="edgeStyle=none;rounded=0;strokeColor=#202020;strokeWidth=1.25;startArrow=oval;startSize=5;startFill=0;endArrow=block;endSize=6;endFill=1;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="300" y="124" as="sourcePoint" />
+            <mxPoint x="468" y="124" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="request-label-identity" value="身份和角色校验" vertex="1" parent="1" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontColor=#202020;fontFamily=Microsoft YaHei;html=0;align=center;verticalAlign=middle;fontSize=14;rotation=0;">
+          <mxGeometry x="329.0" y="60.0" width="110" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="result-label-identity" value="当前账号与角色" vertex="1" parent="1" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontColor=#202020;fontFamily=Microsoft YaHei;html=0;align=center;verticalAlign=middle;fontSize=14;rotation=0;">
+          <mxGeometry x="329.0" y="128.0" width="110" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="link-company" value="" edge="1" parent="1" source="company" target="shipping" style="edgeStyle=none;rounded=0;strokeColor=#202020;strokeWidth=1.4;endArrow=none;startArrow=none;exitX=1;exitY=0.5;entryX=0;entryY=0.8414634146341463;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="request-company" value="" edge="1" parent="1" style="edgeStyle=none;rounded=0;strokeColor=#202020;strokeWidth=1.25;startArrow=oval;startSize=5;startFill=0;endArrow=block;endSize=6;endFill=1;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="468" y="312" as="sourcePoint" />
+            <mxPoint x="300" y="312" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="result-company" value="" edge="1" parent="1" style="edgeStyle=none;rounded=0;strokeColor=#202020;strokeWidth=1.25;startArrow=oval;startSize=5;startFill=0;endArrow=block;endSize=6;endFill=1;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="300" y="348" as="sourcePoint" />
+            <mxPoint x="468" y="348" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="request-label-company" value="公司资料查询" vertex="1" parent="1" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontColor=#202020;fontFamily=Microsoft YaHei;html=0;align=center;verticalAlign=middle;fontSize=14;rotation=0;">
+          <mxGeometry x="336.0" y="284.0" width="96" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="result-label-company" value="公司清单与当前名称" vertex="1" parent="1" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontColor=#202020;fontFamily=Microsoft YaHei;html=0;align=center;verticalAlign=middle;fontSize=14;rotation=0;">
+          <mxGeometry x="315.0" y="352.0" width="138" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="link-statistics" value="" edge="1" parent="1" source="shipping" target="statistics" style="edgeStyle=none;rounded=0;strokeColor=#202020;strokeWidth=1.4;endArrow=none;startArrow=none;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="request-statistics" value="" edge="1" parent="1" style="edgeStyle=none;rounded=0;strokeColor=#202020;strokeWidth=1.25;startArrow=oval;startSize=5;startFill=0;endArrow=block;endSize=6;endFill=1;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="900" y="200" as="sourcePoint" />
+            <mxPoint x="732" y="200" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="result-statistics" value="" edge="1" parent="1" style="edgeStyle=none;rounded=0;strokeColor=#202020;strokeWidth=1.25;startArrow=oval;startSize=5;startFill=0;endArrow=block;endSize=6;endFill=1;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="732" y="236" as="sourcePoint" />
+            <mxPoint x="900" y="236" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="request-label-statistics" value="查询寄出与取消记录" vertex="1" parent="1" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontColor=#202020;fontFamily=Microsoft YaHei;html=0;align=center;verticalAlign=middle;fontSize=14;rotation=0;">
+          <mxGeometry x="747.0" y="172.0" width="138" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="result-label-statistics" value="寄出、取消完成事件" vertex="1" parent="1" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontColor=#202020;fontFamily=Microsoft YaHei;html=0;align=center;verticalAlign=middle;fontSize=14;rotation=0;">
+          <mxGeometry x="747.0" y="240.0" width="138" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-heading" value="图例" vertex="1" parent="1" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontColor=#202020;fontFamily=Microsoft YaHei;html=0;align=center;verticalAlign=middle;fontSize=14;rotation=0;">
+          <mxGeometry x="40.0" y="426.0" width="40" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-module" value="" edge="1" parent="1" style="edgeStyle=none;rounded=0;strokeColor=#202020;strokeWidth=1.4;endArrow=none;startArrow=none;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="90" y="438" as="sourcePoint" />
+            <mxPoint x="153" y="438" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="legend-module-label" value="模块协作关系" vertex="1" parent="1" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontColor=#202020;fontFamily=Microsoft YaHei;html=0;align=center;verticalAlign=middle;fontSize=14;rotation=0;">
+          <mxGeometry x="161.0" y="426.0" width="96" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-info" value="" edge="1" parent="1" style="edgeStyle=none;rounded=0;strokeColor=#202020;strokeWidth=1.25;startArrow=oval;startSize=5;startFill=0;endArrow=block;endSize=6;endFill=1;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="300" y="438" as="sourcePoint" />
+            <mxPoint x="363" y="438" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="legend-info-label" value="信息传递方向" vertex="1" parent="1" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontColor=#202020;fontFamily=Microsoft YaHei;html=0;align=center;verticalAlign=middle;fontSize=14;rotation=0;">
+          <mxGeometry x="378.0" y="426.0" width="96" height="24" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
