@@ -1,0 +1,308 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net">
+  <diagram id="structure" name="校园快递收发系统总体模块结构图">
+    <mxGraphModel page="1" pageScale="1" pageWidth="1200" pageHeight="522" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="system" parent="1" vertex="1" value="校园快递收发系统" style="rounded=0;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;fontFamily=SimSun;fontSize=29;fontColor=#000000;align=center;verticalAlign=middle;rotation=0.000;html=0;spacing=0;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="449" y="14" width="302" height="56" />
+        </mxCell>
+        <mxCell id="module-1" parent="1" vertex="1" value="公共框架与系统集成" style="rounded=0;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;fontFamily=SimSun;fontSize=22;fontColor=#000000;align=center;verticalAlign=middle;rotation=0.000;html=0;spacing=0;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="2.0" y="173" width="222" height="52" />
+        </mxCell>
+        <mxCell id="system-module-1" edge="1" parent="1" source="system" target="module-1" style="noEdgeStyle=1;rounded=0;strokeColor=#000000;strokeWidth=2;endArrow=none;exitX=0.12;exitY=1;entryX=0.5;entryY=0;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="module-1-1" parent="1" vertex="1" value="账号与&#10;密码" style="rounded=0;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;fontFamily=SimSun;fontSize=20;fontColor=#000000;align=center;verticalAlign=middle;rotation=0.000;html=0;spacing=0;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="8" y="445" width="100" height="62" />
+        </mxCell>
+        <mxCell id="module-1-1-contains" edge="1" parent="1" source="module-1" target="module-1-1" style="noEdgeStyle=1;rounded=0;strokeColor=#000000;strokeWidth=2;endArrow=none;exitX=0.24;exitY=1;entryX=0.5;entryY=0;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="module-1-1-in" parent="1" edge="1" style="noEdgeStyle=1;strokeColor=#000000;strokeWidth=1.6;startArrow=oval;startFill=0;startSize=7;endArrow=block;endFill=1;endSize=8;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="46.933" y="277.911" />
+            <mxPoint as="targetPoint" x="48.565" y="409.911" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="module-1-1-in-label" parent="1" vertex="1" value="账号资料" style="text;fillColor=none;strokeColor=none;fontFamily=SimSun;fontSize=20;fontColor=#000000;align=center;verticalAlign=middle;rotation=89.292;html=0;spacing=0;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="-8.25" y="331.072" width="86" height="26" />
+        </mxCell>
+        <mxCell id="module-1-1-out" parent="1" edge="1" style="noEdgeStyle=1;strokeColor=#000000;strokeWidth=1.6;startArrow=oval;startFill=0;startSize=7;endArrow=block;endFill=1;endSize=8;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="66.564" y="409.689" />
+            <mxPoint as="targetPoint" x="64.932" y="277.689" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="module-1-1-out-label" parent="1" vertex="1" value="账号与角色" style="text;fillColor=none;strokeColor=none;fontFamily=SimSun;fontSize=20;fontColor=#000000;align=center;verticalAlign=middle;rotation=89.292;html=0;spacing=0;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="25.747" y="330.528" width="106" height="26" />
+        </mxCell>
+        <mxCell id="module-1-2" parent="1" vertex="1" value="基础信息" style="rounded=0;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;fontFamily=SimSun;fontSize=20;fontColor=#000000;align=center;verticalAlign=middle;rotation=0.000;html=0;spacing=0;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="118" y="445" width="100" height="62" />
+        </mxCell>
+        <mxCell id="module-1-2-contains" edge="1" parent="1" source="module-1" target="module-1-2" style="noEdgeStyle=1;rounded=0;strokeColor=#000000;strokeWidth=2;endArrow=none;exitX=0.76;exitY=1;entryX=0.5;entryY=0;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="module-1-2-in" parent="1" edge="1" style="noEdgeStyle=1;strokeColor=#000000;strokeWidth=1.6;startArrow=oval;startFill=0;startSize=7;endArrow=block;endFill=1;endSize=8;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="161.068" y="277.689" />
+            <mxPoint as="targetPoint" x="159.436" y="409.689" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="module-1-2-in-label" parent="1" vertex="1" value="公司与层位" style="text;fillColor=none;strokeColor=none;fontFamily=SimSun;fontSize=20;fontColor=#000000;align=center;verticalAlign=middle;rotation=-89.292;html=0;spacing=0;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="94.253" y="330.528" width="106" height="26" />
+        </mxCell>
+        <mxCell id="module-1-2-out" parent="1" edge="1" style="noEdgeStyle=1;strokeColor=#000000;strokeWidth=1.6;startArrow=oval;startFill=0;startSize=7;endArrow=block;endFill=1;endSize=8;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="177.435" y="409.911" />
+            <mxPoint as="targetPoint" x="179.067" y="277.911" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="module-1-2-out-label" parent="1" vertex="1" value="基础信息清单" style="text;fillColor=none;strokeColor=none;fontFamily=SimSun;fontSize=20;fontColor=#000000;align=center;verticalAlign=middle;rotation=-89.292;html=0;spacing=0;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="128.25" y="331.072" width="126" height="26" />
+        </mxCell>
+        <mxCell id="module-2" parent="1" vertex="1" value="收件与退件" style="rounded=0;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;fontFamily=SimSun;fontSize=22;fontColor=#000000;align=center;verticalAlign=middle;rotation=0.000;html=0;spacing=0;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="239.5" y="173" width="181" height="52" />
+        </mxCell>
+        <mxCell id="system-module-2" edge="1" parent="1" source="system" target="module-2" style="noEdgeStyle=1;rounded=0;strokeColor=#000000;strokeWidth=2;endArrow=none;exitX=0.32;exitY=1;entryX=0.5;entryY=0;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="module-2-1" parent="1" vertex="1" value="收件处理" style="rounded=0;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;fontFamily=SimSun;fontSize=20;fontColor=#000000;align=center;verticalAlign=middle;rotation=0.000;html=0;spacing=0;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="227" y="445" width="100" height="62" />
+        </mxCell>
+        <mxCell id="module-2-1-contains" edge="1" parent="1" source="module-2" target="module-2-1" style="noEdgeStyle=1;rounded=0;strokeColor=#000000;strokeWidth=2;endArrow=none;exitX=0.24;exitY=1;entryX=0.5;entryY=0;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="module-2-1-in" parent="1" edge="1" style="noEdgeStyle=1;strokeColor=#000000;strokeWidth=1.6;startArrow=oval;startFill=0;startSize=7;endArrow=block;endFill=1;endSize=8;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="272.518" y="277.557" />
+            <mxPoint as="targetPoint" x="268.954" y="409.557" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="module-2-1-in-label" parent="1" vertex="1" value="面单信息" style="text;fillColor=none;strokeColor=none;fontFamily=SimSun;fontSize=20;fontColor=#000000;align=center;verticalAlign=middle;rotation=-88.453;html=0;spacing=0;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="214.74" y="330.206" width="86" height="26" />
+        </mxCell>
+        <mxCell id="module-2-1-out" parent="1" edge="1" style="noEdgeStyle=1;strokeColor=#000000;strokeWidth=1.6;startArrow=oval;startFill=0;startSize=7;endArrow=block;endFill=1;endSize=8;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="286.947" y="410.043" />
+            <mxPoint as="targetPoint" x="290.511" y="278.043" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="module-2-1-out-label" parent="1" vertex="1" value="入库记录" style="text;fillColor=none;strokeColor=none;fontFamily=SimSun;fontSize=20;fontColor=#000000;align=center;verticalAlign=middle;rotation=-88.453;html=0;spacing=0;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="258.724" y="331.394" width="86" height="26" />
+        </mxCell>
+        <mxCell id="module-2-2" parent="1" vertex="1" value="退件与&#10;记录处理" style="rounded=0;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;fontFamily=SimSun;fontSize=20;fontColor=#000000;align=center;verticalAlign=middle;rotation=0.000;html=0;spacing=0;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="334" y="445" width="100" height="62" />
+        </mxCell>
+        <mxCell id="module-2-2-contains" edge="1" parent="1" source="module-2" target="module-2-2" style="noEdgeStyle=1;rounded=0;strokeColor=#000000;strokeWidth=2;endArrow=none;exitX=0.76;exitY=1;entryX=0.5;entryY=0;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="module-2-2-in" parent="1" edge="1" style="noEdgeStyle=1;strokeColor=#000000;strokeWidth=1.6;startArrow=oval;startFill=0;startSize=7;endArrow=block;endFill=1;endSize=8;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="369.73" y="278.084" />
+            <mxPoint as="targetPoint" x="373.894" y="410.084" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="module-2-2-in-label" parent="1" vertex="1" value="退件办理资料" style="text;fillColor=none;strokeColor=none;fontFamily=SimSun;fontSize=20;fontColor=#000000;align=center;verticalAlign=middle;rotation=88.193;html=0;spacing=0;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="295.819" y="331.494" width="126" height="26" />
+        </mxCell>
+        <mxCell id="module-2-2-out" parent="1" edge="1" style="noEdgeStyle=1;strokeColor=#000000;strokeWidth=1.6;startArrow=oval;startFill=0;startSize=7;endArrow=block;endFill=1;endSize=8;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="391.885" y="409.516" />
+            <mxPoint as="targetPoint" x="387.721" y="277.516" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="module-2-2-out-label" parent="1" vertex="1" value="退件办理结果" style="text;fillColor=none;strokeColor=none;fontFamily=SimSun;fontSize=20;fontColor=#000000;align=center;verticalAlign=middle;rotation=88.193;html=0;spacing=0;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="339.797" y="330.106" width="126" height="26" />
+        </mxCell>
+        <mxCell id="module-3" parent="1" vertex="1" value="查询、取件与拒收" style="rounded=0;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;fontFamily=SimSun;fontSize=22;fontColor=#000000;align=center;verticalAlign=middle;rotation=0.000;html=0;spacing=0;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="450.0" y="173" width="196" height="52" />
+        </mxCell>
+        <mxCell id="system-module-3" edge="1" parent="1" source="system" target="module-3" style="noEdgeStyle=1;rounded=0;strokeColor=#000000;strokeWidth=2;endArrow=none;exitX=0.5;exitY=1;entryX=0.5;entryY=0;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="module-3-1" parent="1" vertex="1" value="查询与&#10;自助取件" style="rounded=0;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;fontFamily=SimSun;fontSize=20;fontColor=#000000;align=center;verticalAlign=middle;rotation=0.000;html=0;spacing=0;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="444" y="445" width="100" height="62" />
+        </mxCell>
+        <mxCell id="module-3-1-contains" edge="1" parent="1" source="module-3" target="module-3-1" style="noEdgeStyle=1;rounded=0;strokeColor=#000000;strokeWidth=2;endArrow=none;exitX=0.24;exitY=1;entryX=0.5;entryY=0;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="module-3-1-in" parent="1" edge="1" style="noEdgeStyle=1;strokeColor=#000000;strokeWidth=1.6;startArrow=oval;startFill=0;startSize=7;endArrow=block;endFill=1;endSize=8;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="487.311" y="277.676" />
+            <mxPoint as="targetPoint" x="485.487" y="409.676" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="module-3-1-in-label" parent="1" vertex="1" value="取件凭证" style="text;fillColor=none;strokeColor=none;fontFamily=SimSun;fontSize=20;fontColor=#000000;align=center;verticalAlign=middle;rotation=-89.208;html=0;spacing=0;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="430.401" y="330.496" width="86" height="26" />
+        </mxCell>
+        <mxCell id="module-3-1-out" parent="1" edge="1" style="noEdgeStyle=1;strokeColor=#000000;strokeWidth=1.6;startArrow=oval;startFill=0;startSize=7;endArrow=block;endFill=1;endSize=8;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="503.486" y="409.924" />
+            <mxPoint as="targetPoint" x="505.31" y="277.924" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="module-3-1-out-label" parent="1" vertex="1" value="核验结果" style="text;fillColor=none;strokeColor=none;fontFamily=SimSun;fontSize=20;fontColor=#000000;align=center;verticalAlign=middle;rotation=-89.208;html=0;spacing=0;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="474.396" y="331.104" width="86" height="26" />
+        </mxCell>
+        <mxCell id="module-3-2" parent="1" vertex="1" value="拒收与&#10;撤回" style="rounded=0;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;fontFamily=SimSun;fontSize=20;fontColor=#000000;align=center;verticalAlign=middle;rotation=0.000;html=0;spacing=0;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="552" y="445" width="100" height="62" />
+        </mxCell>
+        <mxCell id="module-3-2-contains" edge="1" parent="1" source="module-3" target="module-3-2" style="noEdgeStyle=1;rounded=0;strokeColor=#000000;strokeWidth=2;endArrow=none;exitX=0.76;exitY=1;entryX=0.5;entryY=0;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="module-3-2-in" parent="1" edge="1" style="noEdgeStyle=1;strokeColor=#000000;strokeWidth=1.6;startArrow=oval;startFill=0;startSize=7;endArrow=block;endFill=1;endSize=8;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="590.69" y="277.924" />
+            <mxPoint as="targetPoint" x="592.514" y="409.924" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="module-3-2-in-label" parent="1" vertex="1" value="拒收申请信息" style="text;fillColor=none;strokeColor=none;fontFamily=SimSun;fontSize=20;fontColor=#000000;align=center;verticalAlign=middle;rotation=89.208;html=0;spacing=0;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="515.604" y="331.104" width="126" height="26" />
+        </mxCell>
+        <mxCell id="module-3-2-out" parent="1" edge="1" style="noEdgeStyle=1;strokeColor=#000000;strokeWidth=1.6;startArrow=oval;startFill=0;startSize=7;endArrow=block;endFill=1;endSize=8;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="610.513" y="409.676" />
+            <mxPoint as="targetPoint" x="608.689" y="277.676" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="module-3-2-out-label" parent="1" vertex="1" value="申请状态" style="text;fillColor=none;strokeColor=none;fontFamily=SimSun;fontSize=20;fontColor=#000000;align=center;verticalAlign=middle;rotation=89.208;html=0;spacing=0;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="579.599" y="330.496" width="86" height="26" />
+        </mxCell>
+        <mxCell id="module-4" parent="1" vertex="1" value="寄件与取消" style="rounded=0;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;fontFamily=SimSun;fontSize=22;fontColor=#000000;align=center;verticalAlign=middle;rotation=0.000;html=0;spacing=0;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="680.0" y="173" width="170" height="52" />
+        </mxCell>
+        <mxCell id="system-module-4" edge="1" parent="1" source="system" target="module-4" style="noEdgeStyle=1;rounded=0;strokeColor=#000000;strokeWidth=2;endArrow=none;exitX=0.68;exitY=1;entryX=0.5;entryY=0;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="module-4-1" parent="1" vertex="1" value="申请与&#10;查询" style="rounded=0;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;fontFamily=SimSun;fontSize=20;fontColor=#000000;align=center;verticalAlign=middle;rotation=0.000;html=0;spacing=0;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="661" y="445" width="100" height="62" />
+        </mxCell>
+        <mxCell id="module-4-1-contains" edge="1" parent="1" source="module-4" target="module-4-1" style="noEdgeStyle=1;rounded=0;strokeColor=#000000;strokeWidth=2;endArrow=none;exitX=0.24;exitY=1;entryX=0.5;entryY=0;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="module-4-1-in" parent="1" edge="1" style="noEdgeStyle=1;strokeColor=#000000;strokeWidth=1.6;startArrow=oval;startFill=0;startSize=7;endArrow=block;endFill=1;endSize=8;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="709.457" y="277.399" />
+            <mxPoint as="targetPoint" x="703.577" y="409.399" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="module-4-1-in-label" parent="1" vertex="1" value="寄件申请资料" style="text;fillColor=none;strokeColor=none;fontFamily=SimSun;fontSize=20;fontColor=#000000;align=center;verticalAlign=middle;rotation=-87.449;html=0;spacing=0;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="630.53" y="329.821" width="126" height="26" />
+        </mxCell>
+        <mxCell id="module-4-1-out" parent="1" edge="1" style="noEdgeStyle=1;strokeColor=#000000;strokeWidth=1.6;startArrow=oval;startFill=0;startSize=7;endArrow=block;endFill=1;endSize=8;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="721.559" y="410.201" />
+            <mxPoint as="targetPoint" x="727.439" y="278.201" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="module-4-1-out-label" parent="1" vertex="1" value="申请记录" style="text;fillColor=none;strokeColor=none;fontFamily=SimSun;fontSize=20;fontColor=#000000;align=center;verticalAlign=middle;rotation=-87.449;html=0;spacing=0;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="694.486" y="331.779" width="86" height="26" />
+        </mxCell>
+        <mxCell id="module-4-2" parent="1" vertex="1" value="寄件办理" style="rounded=0;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;fontFamily=SimSun;fontSize=20;fontColor=#000000;align=center;verticalAlign=middle;rotation=0.000;html=0;spacing=0;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="769" y="445" width="100" height="62" />
+        </mxCell>
+        <mxCell id="module-4-2-contains" edge="1" parent="1" source="module-4" target="module-4-2" style="noEdgeStyle=1;rounded=0;strokeColor=#000000;strokeWidth=2;endArrow=none;exitX=0.76;exitY=1;entryX=0.5;entryY=0;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="module-4-2-in" parent="1" edge="1" style="noEdgeStyle=1;strokeColor=#000000;strokeWidth=1.6;startArrow=oval;startFill=0;startSize=7;endArrow=block;endFill=1;endSize=8;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="802.561" y="278.201" />
+            <mxPoint as="targetPoint" x="808.441" y="410.201" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="module-4-2-in-label" parent="1" vertex="1" value="寄件申请记录" style="text;fillColor=none;strokeColor=none;fontFamily=SimSun;fontSize=20;fontColor=#000000;align=center;verticalAlign=middle;rotation=87.449;html=0;spacing=0;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="729.514" y="331.779" width="126" height="26" />
+        </mxCell>
+        <mxCell id="module-4-2-out" parent="1" edge="1" style="noEdgeStyle=1;strokeColor=#000000;strokeWidth=1.6;startArrow=oval;startFill=0;startSize=7;endArrow=block;endFill=1;endSize=8;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="826.423" y="409.399" />
+            <mxPoint as="targetPoint" x="820.543" y="277.399" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="module-4-2-out-label" parent="1" vertex="1" value="办理结果" style="text;fillColor=none;strokeColor=none;fontFamily=SimSun;fontSize=20;fontColor=#000000;align=center;verticalAlign=middle;rotation=87.449;html=0;spacing=0;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="793.47" y="329.821" width="86" height="26" />
+        </mxCell>
+        <mxCell id="module-5" parent="1" vertex="1" value="业务统计" style="rounded=0;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;fontFamily=SimSun;fontSize=22;fontColor=#000000;align=center;verticalAlign=middle;rotation=0.000;html=0;spacing=0;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="942.0" y="173" width="176" height="52" />
+        </mxCell>
+        <mxCell id="system-module-5" edge="1" parent="1" source="system" target="module-5" style="noEdgeStyle=1;rounded=0;strokeColor=#000000;strokeWidth=2;endArrow=none;exitX=0.88;exitY=1;entryX=0.5;entryY=0;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="module-5-1" parent="1" vertex="1" value="统计访问与&#10;期间校验" style="rounded=0;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;fontFamily=SimSun;fontSize=20;fontColor=#000000;align=center;verticalAlign=middle;rotation=0.000;html=0;spacing=0;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="872" y="445" width="100" height="62" />
+        </mxCell>
+        <mxCell id="module-5-1-contains" edge="1" parent="1" source="module-5" target="module-5-1" style="noEdgeStyle=1;rounded=0;strokeColor=#000000;strokeWidth=2;endArrow=none;exitX=0.12;exitY=1;entryX=0.5;entryY=0;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="module-5-1-in" parent="1" edge="1" style="noEdgeStyle=1;strokeColor=#000000;strokeWidth=1.6;startArrow=oval;startFill=0;startSize=7;endArrow=block;endFill=1;endSize=8;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="944.404" y="276.146" />
+            <mxPoint as="targetPoint" x="919.732" y="408.146" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="module-5-1-in-label" parent="1" vertex="1" value="角色与期间" style="text;fillColor=none;strokeColor=none;fontFamily=SimSun;fontSize=20;fontColor=#000000;align=center;verticalAlign=middle;rotation=-79.413;html=0;spacing=0;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="866.29" y="326.758" width="106" height="26" />
+        </mxCell>
+        <mxCell id="module-5-1-out" parent="1" edge="1" style="noEdgeStyle=1;strokeColor=#000000;strokeWidth=1.6;startArrow=oval;startFill=0;startSize=7;endArrow=block;endFill=1;endSize=8;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="937.426" y="411.454" />
+            <mxPoint as="targetPoint" x="962.098" y="279.454" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="module-5-1-out-label" parent="1" vertex="1" value="校验结果" style="text;fillColor=none;strokeColor=none;fontFamily=SimSun;fontSize=20;fontColor=#000000;align=center;verticalAlign=middle;rotation=-79.413;html=0;spacing=0;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="919.541" y="334.842" width="86" height="26" />
+        </mxCell>
+        <mxCell id="module-5-2" parent="1" vertex="1" value="业务指标&#10;统计" style="rounded=0;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;fontFamily=SimSun;fontSize=20;fontColor=#000000;align=center;verticalAlign=middle;rotation=0.000;html=0;spacing=0;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="980" y="445" width="100" height="62" />
+        </mxCell>
+        <mxCell id="module-5-2-contains" edge="1" parent="1" source="module-5" target="module-5-2" style="noEdgeStyle=1;rounded=0;strokeColor=#000000;strokeWidth=2;endArrow=none;exitX=0.5;exitY=1;entryX=0.5;entryY=0;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="module-5-2-in" parent="1" edge="1" style="noEdgeStyle=1;strokeColor=#000000;strokeWidth=1.6;startArrow=oval;startFill=0;startSize=7;endArrow=block;endFill=1;endSize=8;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="1021.0" y="277.8" />
+            <mxPoint as="targetPoint" x="1021.0" y="409.8" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="module-5-2-in-label" parent="1" vertex="1" value="业务记录" style="text;fillColor=none;strokeColor=none;fontFamily=SimSun;fontSize=20;fontColor=#000000;align=center;verticalAlign=middle;rotation=90.000;html=0;spacing=0;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="965.0" y="330.8" width="86" height="26" />
+        </mxCell>
+        <mxCell id="module-5-2-out" parent="1" edge="1" style="noEdgeStyle=1;strokeColor=#000000;strokeWidth=1.6;startArrow=oval;startFill=0;startSize=7;endArrow=block;endFill=1;endSize=8;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="1039.0" y="409.8" />
+            <mxPoint as="targetPoint" x="1039.0" y="277.8" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="module-5-2-out-label" parent="1" vertex="1" value="指标数值" style="text;fillColor=none;strokeColor=none;fontFamily=SimSun;fontSize=20;fontColor=#000000;align=center;verticalAlign=middle;rotation=90.000;html=0;spacing=0;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="1009.0" y="330.8" width="86" height="26" />
+        </mxCell>
+        <mxCell id="module-5-3" parent="1" vertex="1" value="结果汇总&#10;与核对" style="rounded=0;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;fontFamily=SimSun;fontSize=20;fontColor=#000000;align=center;verticalAlign=middle;rotation=0.000;html=0;spacing=0;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="1092" y="445" width="100" height="62" />
+        </mxCell>
+        <mxCell id="module-5-3-contains" edge="1" parent="1" source="module-5" target="module-5-3" style="noEdgeStyle=1;rounded=0;strokeColor=#000000;strokeWidth=2;endArrow=none;exitX=0.88;exitY=1;entryX=0.5;entryY=0;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="module-5-3-in" parent="1" edge="1" style="noEdgeStyle=1;strokeColor=#000000;strokeWidth=1.6;startArrow=oval;startFill=0;startSize=7;endArrow=block;endFill=1;endSize=8;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="1098.892" y="279.608" />
+            <mxPoint as="targetPoint" x="1125.964" y="411.608" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="module-5-3-in-label" parent="1" vertex="1" value="指标与明细" style="text;fillColor=none;strokeColor=none;fontFamily=SimSun;fontSize=20;fontColor=#000000;align=center;verticalAlign=middle;rotation=78.410;html=0;spacing=0;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="1046.693" y="335.22" width="106" height="26" />
+        </mxCell>
+        <mxCell id="module-5-3-out" parent="1" edge="1" style="noEdgeStyle=1;strokeColor=#000000;strokeWidth=1.6;startArrow=oval;startFill=0;startSize=7;endArrow=block;endFill=1;endSize=8;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="1143.597" y="407.992" />
+            <mxPoint as="targetPoint" x="1116.525" y="275.992" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="module-5-3-out-label" parent="1" vertex="1" value="核对结果" style="text;fillColor=none;strokeColor=none;fontFamily=SimSun;fontSize=20;fontColor=#000000;align=center;verticalAlign=middle;rotation=78.410;html=0;spacing=0;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="1099.796" y="326.38" width="86" height="26" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
