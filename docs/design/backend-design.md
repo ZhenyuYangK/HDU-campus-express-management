@@ -17,7 +17,7 @@
 | 源码与资源 | Java代码放`backend/src/main/java/`，应用配置放`backend/src/main/resources/` |
 | 版本管理 | 初始化时在`pom.xml`固定Spring Boot及依赖版本，不直接使用未确认版本 |
 | 持久化 | 在应用初始化时统一确定框架，记录到[决策记录](../management/decisions.md)，各模块沿用同一方案 |
-| 认证 | 三类角色已确认，具体认证方案和权限映射须设计确认；不提前选定JWT、Session等方案 |
+| 认证 | 服务端Session与HttpOnly Cookie，改密和重置按ADR-011使相关会话失效。 |
 | 配置来源 | 使用环境变量及已提交的配置模板；数据库口令不写入源码、构建文件或日志 |
 
 容器内后端使用`mysql:3306`访问数据库，通过现有`SPRING_DATASOURCE_*`变量接入。宿主机调试地址按实际环境配置，不将容器内`localhost`当作数据库服务。端口、跨域及代理设置与根目录Compose和开发环境文档同步。

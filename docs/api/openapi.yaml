@@ -4,7 +4,7 @@ info:
   version: 0.1.0
   description: >-
     初始化阶段仅定义公共传输契约。尚无已确认业务端点，paths为空。
-    角色、认证、业务状态和具体字段在需求分析及接口评审后补充。
+    认证采用服务端Session及HttpOnly Cookie。角色及业务状态按ADR-011共用英文代码；具体业务操作由TASK-003登记。
     此文件不是已实现接口清单。
 servers:
   - url: http://localhost:8080/api/v1
@@ -44,6 +44,26 @@ components:
       schema:
         $ref: '#/components/schemas/RequestId'
   schemas:
+    AccountRole:
+      type: string
+      description: 角色。学生（student）、工作人员（staff）、管理员（admin）。
+      enum: [student, staff, admin]
+    ParcelStatus:
+      type: string
+      description: 包裹状态。待取件（PENDING_PICKUP）、已取件（PICKED_UP）、拒收待退件（REFUSED_PENDING_RETURN）、退件中（RETURNING）、已退件（RETURNED）。
+      enum: [PENDING_PICKUP, PICKED_UP, REFUSED_PENDING_RETURN, RETURNING, RETURNED]
+    RefusalStatus:
+      type: string
+      description: 拒收处理状态。待退件（PENDING_RETURN）、退件中（RETURNING）、已退件（RETURNED）、已撤回（WITHDRAWN）、因归属更正终止（ENDED_BY_CORRECTION）。
+      enum: [PENDING_RETURN, RETURNING, RETURNED, WITHDRAWN, ENDED_BY_CORRECTION]
+    ShipmentStatus:
+      type: string
+      description: 寄件状态。待受理（PENDING_ACCEPTANCE）、已受理（ACCEPTED）、已寄出（DISPATCHED）、已取消（CANCELLED）。
+      enum: [PENDING_ACCEPTANCE, ACCEPTED, DISPATCHED, CANCELLED]
+    CancellationMethod:
+      type: string
+      description: 取消方式。学生自主取消（STUDENT_CANCEL）、工作人员取消（STAFF_CANCEL）。
+      enum: [STUDENT_CANCEL, STAFF_CANCEL]
     RequestId:
       type: string
       minLength: 1

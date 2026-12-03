@@ -331,7 +331,7 @@ function operationContent(action, record) {
     body: role === "student"
       ? "<p>取消后，这条申请将结束办理。</p>"
       : `${notice("请核对实际包裹尚未寄出", "确认后，这条申请将结束办理。", "warning")}
-        ${field("reason", "取消原因", "", { type: "textarea", placeholder: "填写现场核对情况（选填）" })}
+        ${field("reason", "取消原因", "", { type: "textarea", placeholder: "填写现场核对后的取消原因" })}
         ${checkField("已核对包裹尚未寄出")}`,
   };
   return {

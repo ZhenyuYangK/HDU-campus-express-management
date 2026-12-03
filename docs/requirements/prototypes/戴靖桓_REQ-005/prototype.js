@@ -98,7 +98,7 @@ const indicators = {
     dedupe: "按寄件申请编号去重；同一申请只计一次。",
     excluded: "取消失败、期间外完成、重复取消不计。",
     impact: "更正说明不增加取消量；原取消申请不继续寄出。",
-    note: "两种取消方式均计入；取消原因必填性待P004-03。",
+    note: "两种取消方式均计入。工作人员取消须填写原因。",
     pending: ["P004-03 取消原因必填性", "P004-05 状态与取消方式映射", "P004-10 取消统计端点"],
     columns: ["寄件申请编号", "取消方式", "取消时间", "原状态", "操作人", "计入"],
     trendTitle: "取消事件",
@@ -370,7 +370,7 @@ function definitionCard(item) {
 
 function pendingCard(item) {
   return `<section class="card">
-    <h3>待评审</h3>
+    <h3>相关业务规则</h3>
     <ul class="rule-list">${item.pending.map(text => `<li>${icon("info")}<span>${text}</span></li>`).join("")}</ul>
   </section>`;
 }
@@ -386,16 +386,16 @@ function errorBlock() {
   return `<section class="list-card"><div class="empty-state"><div class="empty-state__inner">
     <div class="empty-state__icon">${icon("alert")}</div>
     <h2>统计结果生成失败</h2>
-    <p>未展示部分指标；来源记录和已有有效结果保持不变。</p>
+    <p>本次统计生成失败，请重试。</p>
     <button class="button button-secondary" type="button" data-state="normal">${icon("refresh")}重试</button>
   </div></div></section>`;
 }
 
-function emptyBlock(message = "暂无符合记录") {
+function emptyBlock(message = "无符合条件的记录") {
   return `<section class="list-card"><div class="empty-state"><div class="empty-state__inner">
     <div class="empty-state__icon">${icon("database")}</div>
     <h2>${message}</h2>
-    <p>按P005-03待评审：无符合记录时显示0、空值或未计算。</p>
+    <p>来源读取成功且无符合条件的记录，指标为0。</p>
     <button class="button button-secondary" type="button" data-state="normal">${icon("refresh")}返回正常状态</button>
   </div></div></section>`;
 }
@@ -408,7 +408,7 @@ function noPermissionPage(route) {
       <section class="denied-card" role="alert">
         <div class="denied-icon">${icon("shield")}</div>
         <h1>无统计查看权限</h1>
-        <p>当前账号角色不在DATA-005-19允许集合内。学生、工作人员无统计权限；统计页面不返回指标或业务明细。</p>
+        <p>当前账号角色不在DATA-005-19允许集合内。统计权限授予管理员和工作人员。学生无法查看指标或来源明细。</p>
         <div class="actions-row"><a class="button button-primary" href="${loginPrototype}#login">返回登录${icon("arrow")}</a></div>
       </section>
     </main>
@@ -432,7 +432,7 @@ function overviewPage() {
           <div><dt>允许范围</dt><dd>全部业务统计（只读）</dd></div>
           <div><dt>数据范围</dt><dd>入库、取件、拒收、退件、寄件记录</dd></div>
         </dl>
-        <div class="access-ok">${icon("check-circle")}<span>管理员可查看全部统计；不执行工作人员收寄件、取件、退件或取消办理。</span></div>
+        <div class="access-ok">${icon("check-circle")}<span>管理员和工作人员均可查看统计；管理员保持只读。</span></div>
       </section>
       <section class="card">
         <div class="card-head"><h3>当前统计期间</h3><span class="mono">DATA-005-03～05</span></div>
@@ -448,7 +448,7 @@ function overviewPage() {
     </div>
     <div class="section-head"><h2>七项指标</h2><a class="button button-secondary" href="#summary">查看汇总${icon("arrow")}</a></div>
     ${metricGrid()}
-    <div class="info-card warning" style="margin-top:18px">统计口径与端点待评审：P005-01、P005-03、P005-04、P005-06。原型图不代表业务运行结果。</div>`;
+    <div class="info-card warning" style="margin-top:18px">六项期间指标按UTC+08:00自然日统计。当前待取量以查询时刻为准。</div>`;
   return shell("overview", content);
 }
 
@@ -474,7 +474,7 @@ function periodPage(forceError) {
       <li>${icon("check")}<span>六项期间指标：入库、取件、寄出、寄件取消、有效拒收、退件完成。</span></li>
       <li>${icon("check")}<span>当前待取量按查询时刻计算，不使用统计期间。</span></li>
       <li>${icon("check")}<span>起止日期均必填，开始日期不晚于结束日期。</span></li>
-      <li>${icon("info")}<span>起止端点、日期精度及时区按P005-01待评审。</span></li>
+      <li>${icon("info")}<span>起止日期都计入，结束日次日零点归入下一期间。</span></li>
     </ul></div>
     <div class="form-footer"><button class="button button-secondary" type="reset">重置</button><button class="button button-primary" type="submit">开始统计${icon("arrow")}</button></div>
   </form>`;
@@ -507,7 +507,7 @@ function indicatorPage(route) {
       <div><dt>结果生成</dt><dd>${period.generatedAt}</dd></div>
     </dl>
   </section>`;
-  const body = empty ? `${emptyBlock()}<div class="info-card warning" style="margin-top:18px">按P005-03待评审：无符合记录时可能显示0、空值或未计算；本原型暂显示0。</div>` : `${sampleTable(item)}${route === "pending" ? trendBlock(item) : ""}`;
+  const body = empty ? `${emptyBlock()}<div class="info-card warning" style="margin-top:18px">本次查询成功，各项匹配记录数为0。</div>` : `${sampleTable(item)}${route === "pending" ? trendBlock(item) : ""}`;
   return shell(route, `${heading}${hero}<div class="detail-layout"><div class="detail-main">${body}</div><div class="detail-side">${definitionCard(item)}${pendingCard(item)}</div></div>`);
 }
 
@@ -528,7 +528,7 @@ function summaryPage() {
     <section class="card" style="margin-top:18px"><div class="card-head"><h3>指标汇总</h3><span class="mono">DATA-005-06～DATA-005-12</span></div>
       <table class="data-table summary-table"><thead><tr><th>指标</th><th>类型</th><th>数值</th><th>时间字段</th><th>来源</th><th>说明</th></tr></thead><tbody>${rows}</tbody></table>
     </section>
-    <div class="actions-row" style="margin-top:16px"><a class="button button-secondary" href="#period">重新选择期间</a><a class="button button-primary" href="#verification">核对结果${icon("arrow")}</a></div>${empty ? '<div class="info-card warning" style="margin-top:16px">当前为无符合记录演示，按P005-03待评审。</div>' : ""}`;
+    <div class="actions-row" style="margin-top:16px"><a class="button button-secondary" href="#period">重新选择期间</a><a class="button button-primary" href="#verification">核对结果${icon("arrow")}</a></div>${empty ? '<div class="info-card warning" style="margin-top:16px">无符合条件的记录。</div>' : ""}`;
   return shell("summary", content);
 }
 
