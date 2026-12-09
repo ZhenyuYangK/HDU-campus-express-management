@@ -202,7 +202,7 @@ function intakeSuccessPage(record) {
             <dt>到站时间</dt><dd class="mono">${record.arrivedAt}</dd>
           </dl>
         </div>
-        <p class="inline-note">取件码为合成示例；长度、字符范围及生成方式待P002-01评审。不定义专用纸张版式。</p>
+        <p class="inline-note">图中为合成示例。正式取件码随机生成6位大写英文字母或数字。不定义专用纸张版式。</p>
         <div class="actions-row" style="margin-top:18px">
           <button class="button button-secondary" type="button" data-action="print-label">${icon("print")}浏览器打印</button>
           <button class="button button-primary" type="button" data-action="continue-intake" data-record-id="${record.id}">继续入库</button>
@@ -332,7 +332,7 @@ function returnStartPage(record, requestedRefusalId, backRoute) {
       <div class="info-card warning"><p>办理前核对包裹实物、收件信息与退件原因；不一致时先按记录更正办理。开始退件后学生不可撤回。</p></div>
       <form id="return-form" data-record-id="${record.id}" data-refusal-id="${request.id}" novalidate>
         ${field("退件原因", "DATA-002-30 · 学生拒收来源默认学生拒收，可按实际改选", `<select name="reason" id="return-reason"><option>学生拒收</option><option>包装破损</option><option>面单信息不全或污损</option><option>错分错投</option><option>违禁品或无法投递</option><option>其他</option></select>`)}
-        ${field("退回去向", "DATA-002-32 · 取值待P002-02评审", `<select name="destination"><option>退回原快递公司</option><option>退回寄件人</option></select>`)}
+        ${field("退回去向", "DATA-002-32 · 开始退件时必选", `<select name="destination"><option>退回原快递公司</option><option>退回寄件人</option></select>`)}
         <div class="field"><label for="return-note">退件原因说明</label><textarea id="return-note" placeholder="原因为“其他”时必填（DATA-002-31）"></textarea><span class="data-ref">原因为其他时必填</span></div>
         <div class="drawer-footer"><button class="button button-secondary" type="button" data-route="${backRoute}">取消</button><button class="button button-primary" type="submit">确认开始退件</button></div>
       </form>
@@ -349,7 +349,7 @@ function returnManualPage() {
       <dl class="detail-grid"><div><dt>退件来源（DATA-002-29）</dt><dd>人工异常 · 系统按入口确定</dd></div><div><dt>拒收申请</dt><dd>无，允许缺失</dd></div><div><dt>包裹状态（DATA-003-05）</dt><dd>待取件</dd></div><div><dt>账号关联状态</dt><dd>待关联，无须先补关联</dd></div></dl>
       <form id="return-form" data-tracking="SF000123456789" novalidate>
         ${field("退件原因", "DATA-002-30 · 人工异常不得选择学生拒收", `<select name="reason" id="return-reason"><option>错分错投</option><option>包装破损</option><option>面单信息不全或污损</option><option>违禁品或无法投递</option><option>其他</option></select>`)}
-        ${field("退回去向", "DATA-002-32 · 取值待P002-02评审", `<select name="destination"><option>退回原快递公司</option><option>退回寄件人</option></select>`)}
+        ${field("退回去向", "DATA-002-32 · 开始退件时必选", `<select name="destination"><option>退回原快递公司</option><option>退回寄件人</option></select>`)}
         <div class="field"><label for="return-note">退件原因说明</label><textarea id="return-note" placeholder="原因为“其他”时必填（DATA-002-31）"></textarea><span class="data-ref">原因为其他时必填</span></div>
         <div class="drawer-footer"><button class="button button-secondary" type="button" data-route="returns">取消</button><button class="button button-primary" type="submit">确认开始退件</button></div>
       </form>
@@ -400,7 +400,7 @@ function correctionPage(closed, selectedRecord, requestedRecordId, source) {
         <section class="snapshot-box"><h4>更正前内容快照（DATA-002-41）</h4><dl><dt>归属账号</dt><dd class="mono">${record.account ?? "待关联（允许缺失）"}</dd><dt>运单号</dt><dd class="mono">${escapeHtml(record.tracking)}</dd><dt>收件手机号</dt><dd class="mono">${escapeHtml(correctionPhone(record))}</dd><dt>存放位置</dt><dd>${record.location}</dd></dl></section>
         ${selectedRecord ? "" : `<section class="snapshot-box new"><h4>按新号码重新匹配</h4><dl><dt>匹配结果</dt><dd class="mono">${otherStudent.account} · ${escapeHtml(otherStudent.name)}</dd><dt>归属变化</dt><dd>待关联 → ${otherStudent.account}</dd><dt>学生可见性</dt><dd>入库后对${escapeHtml(otherStudent.name)}可见</dd></dl></section>`}
       </div>
-      <p class="inline-note">快照字段为P002-09建议最小范围，具体结构待数据库设计确认；更正运单号时须重新查重，命中其他未办结记录则阻止保存。</p>
+      <p class="inline-note">更正记录保留实际变化字段的旧值、新值、原因、办理人和时间；更正运单号时须重新查重，命中其他未办结记录则阻止保存。</p>
       <div class="form-footer"><button class="button button-primary" type="submit">保存更正</button></div>
     </form>`;
   return `<div class="correction-page">` + pageHeading(page, closed ? "已完成记录仅追加说明，原状态、归属及完成时间保持。" : "先定位记录并核对是否已完成，再选择更正字段；保存时留痕操作人与时间。", back) + form +
