@@ -1,0 +1,57 @@
+import { createRouter, createWebHistory } from 'vue-router'
+import { account, loadSession } from '../stores/session'
+import Workbench from '../layouts/Workbench.vue'
+import LoginView from '../views/LoginView.vue'
+import HomeView from '../views/HomeView.vue'
+import PasswordView from '../views/PasswordView.vue'
+import CreateAccountView from '../views/CreateAccountView.vue'
+import AccountIdentityView from '../views/AccountIdentityView.vue'
+import CompaniesView from '../views/CompaniesView.vue'
+import LocationsView from '../views/LocationsView.vue'
+import type { Role } from '../types/accounts'
+
+export const home: Record<Role, string> = {
+  student: '/student',
+  staff: '/staff',
+  admin: '/admin/accounts/create',
+}
+
+export const router = createRouter({
+  history: createWebHistory(),
+  routes: [
+    { path: '/login', component: LoginView },
+    {
+      path: '/',
+      component: Workbench,
+      children: [
+        { path: '', redirect: '/login' },
+        { path: 'student', component: HomeView, meta: { role: 'student' } },
+        { path: 'staff', component: HomeView, meta: { role: 'staff' } },
+        { path: 'password', component: PasswordView },
+        { path: 'admin/accounts/create', component: CreateAccountView, meta: { role: 'admin' } },
+        { path: 'admin/accounts/reset', component: AccountIdentityView, props: { mode: 'reset' }, meta: { role: 'admin' } },
+        { path: 'admin/accounts/phone', component: AccountIdentityView, props: { mode: 'phone' }, meta: { role: 'admin' } },
+        { path: 'admin/reference/companies', component: CompaniesView, meta: { role: 'admin' } },
+        { path: 'admin/reference/locations', component: LocationsView, meta: { role: 'admin' } },
+      ],
+    },
+    { path: '/:pathMatch(.*)*', redirect: '/login' },
+  ],
+})
+
+router.beforeEach(async (to) => {
+  await loadSession()
+  const current = account.value
+  if (!current) return to.path === '/login' ? true : '/login'
+  const start = current.mustChangePassword ? '/password' : home[current.role]
+  if (to.path === '/login' || (current.mustChangePassword && to.path !== '/password')) return start
+  if (to.meta.role && to.meta.role !== current.role) return start
+  return true
+})
+
+window.addEventListener('session-expired', () => {
+  if (account.value) {
+    account.value = null
+    void router.replace('/login')
+  }
+})
