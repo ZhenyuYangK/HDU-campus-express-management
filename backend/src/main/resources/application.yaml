@@ -1,0 +1,32 @@
+spring:
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+  mvc:
+    log-request-details: false
+server:
+  error:
+    include-message: never
+    include-stacktrace: never
+  servlet:
+    session:
+      timeout: 30m
+      tracking-modes: cookie
+      cookie:
+        name: EXPRESS_SESSION
+        http-only: true
+        secure: ${EXPRESS_SECURE_COOKIE:false}
+        same-site: lax
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+express:
+  frontend-origin: ${EXPRESS_FRONTEND_ORIGIN:http://localhost:5173}
+  argon2:
+    memory-kib: ${EXPRESS_ARGON2_MEMORY_KIB:19456}
+    iterations: ${EXPRESS_ARGON2_ITERATIONS:2}

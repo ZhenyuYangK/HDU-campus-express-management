@@ -1,16 +1,624 @@
 openapi: 3.0.3
 info:
   title: 校园快递收发系统公共接口契约
-  version: 0.1.0
-  description: >-
-    初始化阶段仅定义公共传输契约。尚无已确认业务端点，paths为空。
-    认证采用服务端Session及HttpOnly Cookie。角色及业务状态按ADR-011共用英文代码；具体业务操作由TASK-003登记。
-    此文件不是已实现接口清单。
+  version: 0.2.0-draft
+  description: REQ-001任务分支接口草案，认证采用服务端Session及HttpOnly Cookie。
 servers:
   - url: http://localhost:8080/api/v1
     description: 本地后端，应用初始化并启动后生效
-paths: {}
+paths:
+  /sessions:
+    post:
+      tags: [REQ-001]
+      operationId: login
+      summary: 登录并换发会话。账号或手机号定位同一账号。连续5次凭据错误后暂停5分钟。
+      x-functions: [FUNC-001-01]
+      x-roles: []
+      x-allow-password-change-required: false
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginInput'
+      responses:
+        '200':
+          description: 成功，code为OK。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/SessionAccount'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /sessions/current:
+    get:
+      tags: [REQ-001]
+      operationId: getCurrentSession
+      summary: 刷新当前身份和强制改密状态。
+      x-functions: [FUNC-001-01]
+      x-roles: [student, staff, admin]
+      x-allow-password-change-required: true
+      security: [{sessionCookie: []}]
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+      responses:
+        '200':
+          description: 成功，code为OK。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/SessionAccount'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    delete:
+      tags: [REQ-001]
+      operationId: logout
+      summary: 注销当前会话。
+      x-functions: [FUNC-001-01]
+      x-roles: [student, staff, admin]
+      x-allow-password-change-required: true
+      security: [{sessionCookie: []}]
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+      responses:
+        '200':
+          description: 成功，code为OK。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        nullable: true
+                        enum: [null]
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /accounts/current/password:
+    put:
+      tags: [REQ-001]
+      operationId: changeOwnPassword
+      summary: 普通改密验证原密码，强制改密省略原密码。成功换发会话，其他会话失效。
+      x-functions: [FUNC-001-03]
+      x-roles: [student, staff, admin]
+      x-allow-password-change-required: true
+      security: [{sessionCookie: []}]
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangePasswordInput'
+      responses:
+        '200':
+          description: 成功，code为OK。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/SessionAccount'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /accounts:
+    get:
+      tags: [REQ-001]
+      operationId: listAccounts
+      summary: 按账号升序分页。清单姓名保留首字符及星号（单字仅星号），手机号保留前3后4。
+      x-functions: [FUNC-001-04, FUNC-001-05]
+      x-roles: [admin]
+      x-allow-password-change-required: false
+      security: [{sessionCookie: []}]
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: 成功，code为OK。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/AccountPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    post:
+      tags: [REQ-001]
+      operationId: createAccount
+      summary: 管理员建号，账号格式与角色匹配，账号和手机号各自唯一。创建后要求首次改密。
+      x-functions: [FUNC-001-02]
+      x-roles: [admin]
+      x-allow-password-change-required: false
+      security: [{sessionCookie: []}]
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateAccountInput'
+      responses:
+        '201':
+          description: 成功，code为OK。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/CreatedAccount'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /accounts/{accountId}/identity:
+    get:
+      tags: [REQ-001]
+      operationId: getAccountIdentity
+      summary: 仅用于重置或换绑的线下身份核对，返回完整姓名和号码。
+      x-functions: [FUNC-001-04, FUNC-001-05]
+      x-roles: [admin]
+      x-allow-password-change-required: false
+      security: [{sessionCookie: []}]
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+        - name: accountId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/AccountId'
+      responses:
+        '200':
+          description: 成功，code为OK。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/AccountIdentity'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /accounts/{accountId}/password-reset:
+    post:
+      tags: [REQ-001]
+      operationId: resetAccountPassword
+      summary: 提交已核对的姓名及手机号快照。成功后原密码及目标全部会话失效，清除计数和暂停。
+      x-functions: [FUNC-001-04]
+      x-roles: [admin]
+      x-allow-password-change-required: false
+      security: [{sessionCookie: []}]
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+        - name: accountId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/AccountId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetInput'
+      responses:
+        '200':
+          description: 成功，code为OK。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        nullable: true
+                        enum: [null]
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /accounts/{accountId}/bound-phone:
+    put:
+      tags: [REQ-001]
+      operationId: changeBoundPhone
+      summary: 提交已核对的身份快照。更新当前手机号，保留业务记录归属。
+      x-functions: [FUNC-001-05]
+      x-roles: [admin]
+      x-allow-password-change-required: false
+      security: [{sessionCookie: []}]
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+        - name: accountId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/AccountId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PhoneChangeInput'
+      responses:
+        '200':
+          description: 成功，code为OK。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        nullable: true
+                        enum: [null]
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /courier-companies:
+    get:
+      tags: [REQ-001]
+      operationId: listCompanies
+      summary: 管理员维护清单，非分页，按ID升序。
+      x-functions: [FUNC-001-06, FUNC-001-07, FUNC-001-08]
+      x-roles: [admin]
+      x-allow-password-change-required: false
+      security: [{sessionCookie: []}]
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+      responses:
+        '200':
+          description: 成功，code为OK。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/CompanyList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    post:
+      tags: [REQ-001]
+      operationId: createCompany
+      summary: 公司名去首尾空白后校验1至50字符，按MySQL8.4排序规则判重。
+      x-functions: [FUNC-001-06]
+      x-roles: [admin]
+      x-allow-password-change-required: false
+      security: [{sessionCookie: []}]
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CompanyInput'
+      responses:
+        '201':
+          description: 成功，code为OK。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/Company'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /courier-companies/{companyId}:
+    put:
+      tags: [REQ-001]
+      operationId: renameCompany
+      summary: 保留公司ID，更名采用与新增相同的校验和判重。
+      x-functions: [FUNC-001-07]
+      x-roles: [admin]
+      x-allow-password-change-required: false
+      security: [{sessionCookie: []}]
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+        - name: companyId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/AccountId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CompanyInput'
+      responses:
+        '200':
+          description: 成功，code为OK。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/Company'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    delete:
+      tags: [REQ-001]
+      operationId: deleteCompany
+      summary: 提交X-Delete-Confirmation，事务内复核两侧引用与目标；同一会话重试同一已成功确认凭据返回原结果。
+      x-functions: [FUNC-001-08]
+      x-roles: [admin]
+      x-allow-password-change-required: false
+      security: [{sessionCookie: []}]
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+        - name: companyId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/AccountId'
+        - name: X-Delete-Confirmation
+          in: header
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: 成功，code为OK。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        nullable: true
+                        enum: [null]
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /courier-companies/{companyId}/deletion-check:
+    post:
+      tags: [REQ-001]
+      operationId: checkCompanyDeletion
+      summary: 分别核对两侧引用；两侧均无引用时发放当前会话的确认凭据。
+      x-functions: [FUNC-001-08]
+      x-roles: [admin]
+      x-allow-password-change-required: false
+      security: [{sessionCookie: []}]
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+        - name: companyId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/AccountId'
+      responses:
+        '200':
+          description: 成功，code为OK。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/DeleteConfirmation'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /storage-locations:
+    get:
+      tags: [REQ-001]
+      operationId: listStorageLocations
+      summary: 管理员只读查看A至L区每区1至6层，非分页，按分区和层号升序。
+      x-functions: [FUNC-001-12]
+      x-roles: [admin]
+      x-allow-password-change-required: false
+      security: [{sessionCookie: []}]
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+      responses:
+        '200':
+          description: 成功，code为OK。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/LocationList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalError'
 components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: EXPRESS_SESSION
   parameters:
     RequestId:
       name: X-Request-Id
@@ -44,6 +652,152 @@ components:
       schema:
         $ref: '#/components/schemas/RequestId'
   schemas:
+    AccountId:
+      type: string
+      description: 正整数标识，最大18446744073709551615。
+      pattern: '^[1-9][0-9]{0,19}$'
+      example: '1'
+    AccountNo:
+      type: string
+      pattern: '^(?:[0-9]{8}|staff[0-9]{3}|admin[0-9]{3})$'
+      example: '00120001'
+    Phone:
+      type: string
+      pattern: '^1[0-9]{10}$'
+      example: '13800000001'
+    Password:
+      type: string
+      minLength: 8
+      maxLength: 20
+      pattern: '^(?=.*[A-Za-z])(?=.*[0-9])[!-~]{8,20}$'
+      writeOnly: true
+      format: password
+    AccountName:
+      type: string
+      description: 去首尾空白后须为1至50个字符。
+    CompanyName:
+      type: string
+      description: 去首尾空白后须为1至50个字符，按同一保存值判重。
+    LocationCode:
+      type: string
+      pattern: '^[A-L]-[1-6]$'
+    LoginInput:
+      type: object
+      additionalProperties: false
+      required: [identifier, password]
+      properties:
+        identifier:
+          type: string
+          pattern: '^(?:[0-9]{8}|staff[0-9]{3}|admin[0-9]{3}|1[0-9]{10})$'
+        password: { $ref: '#/components/schemas/Password' }
+    SessionAccount:
+      type: object
+      required: [accountId, accountNo, role, mustChangePassword]
+      properties:
+        accountId: { $ref: '#/components/schemas/AccountId' }
+        accountNo: { $ref: '#/components/schemas/AccountNo' }
+        role: { $ref: '#/components/schemas/AccountRole' }
+        mustChangePassword: { type: boolean }
+    CreatedAccount:
+      $ref: '#/components/schemas/SessionAccount'
+    ChangePasswordInput:
+      type: object
+      additionalProperties: false
+      required: [newPassword]
+      properties:
+        oldPassword: { $ref: '#/components/schemas/Password' }
+        newPassword: { $ref: '#/components/schemas/Password' }
+    CreateAccountInput:
+      type: object
+      additionalProperties: false
+      required: [accountNo, accountName, boundPhone, initialPassword, role]
+      properties:
+        accountNo: { $ref: '#/components/schemas/AccountNo' }
+        accountName: { $ref: '#/components/schemas/AccountName' }
+        boundPhone: { $ref: '#/components/schemas/Phone' }
+        initialPassword: { $ref: '#/components/schemas/Password' }
+        role: { $ref: '#/components/schemas/AccountRole' }
+    AccountListItem:
+      type: object
+      required: [accountId, accountNo, accountName, boundPhone, role]
+      properties:
+        accountId: { $ref: '#/components/schemas/AccountId' }
+        accountNo: { $ref: '#/components/schemas/AccountNo' }
+        accountName: { type: string, description: 脱敏账号姓名。 }
+        boundPhone: { type: string, description: 脱敏绑定手机号。 }
+        role: { $ref: '#/components/schemas/AccountRole' }
+    AccountPage:
+      type: object
+      required: [items, page, size, total]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/AccountListItem' }
+        page: { type: integer, minimum: 1 }
+        size: { type: integer, minimum: 1, maximum: 100 }
+        total: { type: integer, format: int64, minimum: 0 }
+    AccountIdentity:
+      type: object
+      required: [accountId, accountNo, accountName, boundPhone]
+      properties:
+        accountId: { $ref: '#/components/schemas/AccountId' }
+        accountNo: { $ref: '#/components/schemas/AccountNo' }
+        accountName: { $ref: '#/components/schemas/AccountName' }
+        boundPhone: { $ref: '#/components/schemas/Phone' }
+    IdentityConfirmation:
+      type: object
+      additionalProperties: false
+      required: [accountNo, accountName, boundPhone, confirmed]
+      properties:
+        accountNo: { $ref: '#/components/schemas/AccountNo' }
+        accountName: { $ref: '#/components/schemas/AccountName' }
+        boundPhone: { $ref: '#/components/schemas/Phone' }
+        confirmed: { type: boolean, enum: [true] }
+    ResetInput:
+      type: object
+      additionalProperties: false
+      required: [identity, temporaryPassword]
+      properties:
+        identity: { $ref: '#/components/schemas/IdentityConfirmation' }
+        temporaryPassword: { $ref: '#/components/schemas/Password' }
+    PhoneChangeInput:
+      type: object
+      additionalProperties: false
+      required: [identity, newPhone]
+      properties:
+        identity: { $ref: '#/components/schemas/IdentityConfirmation' }
+        newPhone: { $ref: '#/components/schemas/Phone' }
+    CompanyInput:
+      type: object
+      additionalProperties: false
+      required: [companyName]
+      properties:
+        companyName: { $ref: '#/components/schemas/CompanyName' }
+    Company:
+      type: object
+      required: [companyId, companyName]
+      properties:
+        companyId: { $ref: '#/components/schemas/AccountId' }
+        companyName: { $ref: '#/components/schemas/CompanyName' }
+    CompanyList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/Company' }
+    DeleteConfirmation:
+      type: object
+      required: [confirmation]
+      properties:
+        confirmation: { type: string, format: uuid }
+    LocationList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/LocationCode' }
     AccountRole:
       type: string
       description: 角色。学生（student）、工作人员（staff）、管理员（admin）。
@@ -156,7 +910,7 @@ components:
           schema:
             $ref: '#/components/schemas/ErrorResponse'
     Unauthorized:
-      description: 未认证或认证失效，code为UNAUTHENTICATED；认证方案待需求分析确认。
+      description: 未认证或认证失效，code为UNAUTHENTICATED。
       headers:
         X-Request-Id:
           $ref: '#/components/headers/RequestId'
@@ -165,7 +919,7 @@ components:
           schema:
             $ref: '#/components/schemas/ErrorResponse'
     Forbidden:
-      description: 无权限，code为FORBIDDEN；角色权限待需求分析确认。
+      description: 无权限，code为FORBIDDEN。
       headers:
         X-Request-Id:
           $ref: '#/components/headers/RequestId'
