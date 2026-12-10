@@ -2,7 +2,7 @@
 
 杭州电子科技大学软件工程课程设计项目。
 
-当前处于需求分析与原型评审阶段，已建立代码目录、团队规范、接口公共契约和Docker开发环境。前后端目录仅含Git占位文件，尚未编写业务代码、创建数据库表或初始化应用依赖。
+REQ-001任务分支包含公共应用、账号与权限、基础信息和Docker运行配置。收件、取件、寄件和统计按各模块任务推进，实际进度见[团队任务](docs/management/team.md)。
 
 ## 依据与选型
 
@@ -31,16 +31,16 @@ AGENTS.md            开发代理自动读取入口及完整开发执行规范
 
 1. 阅读[团队协作规范](docs/collaboration.md)、[分析、设计与开发协作规范](docs/standards.md)、[接口规范](docs/api/README.md)和[AGENTS.md](AGENTS.md)。
 2. 查看[课程交付要求](docs/course-requirements.md)、[项目任务流程与计划](docs/management/plans/project-plan.md)和[项目验收清单](docs/acceptance/README.md)，在[团队分工表](docs/management/team.md)登记负责人及排期。
-3. 安装Docker Desktop并启用Linux容器及Compose，然后在项目根目录执行：
+3. 安装Docker Desktop并启用Linux容器及Compose。复制`.env.example`后按[开发环境](docs/development-environment.md#首次启动)填写本机首个管理员配置，再启动应用。
 
 ```powershell
-Copy-Item .env.example .env
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 docker compose config --quiet
 docker compose up -d --build
 docker compose ps
 ```
 
-接口文档入口为<http://localhost:8081>。MySQL使用本机3306端口。前后端容器提供JDK/Maven和Node/npm工具环境，当前保持待命；8080和5173端口需在后续初始化应用并启动开发服务器后才提供服务。详细命令、校验与故障处理见[开发环境](docs/development-environment.md)。
+默认从[校园驿站](http://localhost:5173)登录，后端位于[本机8080端口](http://localhost:8080/actuator/health)，接口文档位于[Swagger UI](http://localhost:8081)。MySQL默认映射到本机3306端口，端口可在`.env`调整。联调证据和隔离测试命令见[REQ-001验证报告](docs/testing/reports/req-001.md)。
 
 ## 关键文档
 
