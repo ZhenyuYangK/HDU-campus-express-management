@@ -1,0 +1,122 @@
+{
+  "date": "2026-12-10",
+  "pages_checked": 27,
+  "NS_separated_branch_pairs": 38,
+  "NS_flush_loop_frames": 3,
+  "PAD_orthogonal_connections_and_spines": 170,
+  "PAD_spines_ending_at_last_local_node": 88,
+  "NS_PAD_pages_without_fill": 18,
+  "flow_files_unchanged": true,
+  "business_text_unchanged": true,
+  "scope": "图形与文件静态检查；未执行业务接口、数据库或并发测试",
+  "pages": [
+    {
+      "page": "flow01",
+      "business_text_unchanged": true
+    },
+    {
+      "page": "flow02",
+      "business_text_unchanged": true
+    },
+    {
+      "page": "flow03",
+      "business_text_unchanged": true
+    },
+    {
+      "page": "flow04",
+      "business_text_unchanged": true
+    },
+    {
+      "page": "flow05",
+      "business_text_unchanged": true
+    },
+    {
+      "page": "flow06",
+      "business_text_unchanged": true
+    },
+    {
+      "page": "flow07",
+      "business_text_unchanged": true
+    },
+    {
+      "page": "flow08",
+      "business_text_unchanged": true
+    },
+    {
+      "page": "flow09",
+      "business_text_unchanged": true
+    },
+    {
+      "page": "ns01",
+      "business_text_unchanged": true
+    },
+    {
+      "page": "ns02",
+      "business_text_unchanged": true
+    },
+    {
+      "page": "ns03",
+      "business_text_unchanged": true
+    },
+    {
+      "page": "ns04",
+      "business_text_unchanged": true
+    },
+    {
+      "page": "ns05",
+      "business_text_unchanged": true
+    },
+    {
+      "page": "ns06",
+      "business_text_unchanged": true
+    },
+    {
+      "page": "ns07",
+      "business_text_unchanged": true
+    },
+    {
+      "page": "ns08",
+      "business_text_unchanged": true
+    },
+    {
+      "page": "ns09",
+      "business_text_unchanged": true
+    },
+    {
+      "page": "pad01",
+      "business_text_unchanged": true
+    },
+    {
+      "page": "pad02",
+      "business_text_unchanged": true
+    },
+    {
+      "page": "pad03",
+      "business_text_unchanged": true
+    },
+    {
+      "page": "pad04",
+      "business_text_unchanged": true
+    },
+    {
+      "page": "pad05",
+      "business_text_unchanged": true
+    },
+    {
+      "page": "pad06",
+      "business_text_unchanged": true
+    },
+    {
+      "page": "pad07",
+      "business_text_unchanged": true
+    },
+    {
+      "page": "pad08",
+      "business_text_unchanged": true
+    },
+    {
+      "page": "pad09",
+      "business_text_unchanged": true
+    }
+  ]
+}
