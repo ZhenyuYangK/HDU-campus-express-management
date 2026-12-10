@@ -67,9 +67,18 @@ button.full { width: 100%; }
 
 .workbench { display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: 100vh; }
 .sidebar { padding: 26px 20px; background: var(--surface); border-right: 1px solid var(--line); }
-.sidebar nav { display: grid; margin-top: 32px; }
-.sidebar nav a { padding: 10px 12px; min-height: 44px; text-decoration: none; border-radius: 9px; }
-.sidebar nav a:hover, .sidebar nav a[aria-current="page"] { background: var(--mint); }
+.sidebar nav { --nav-radius: 9px; position: relative; isolation: isolate; display: grid; margin-top: 32px; }
+.sidebar-highlight {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--mint);
+  border-radius: var(--nav-radius);
+}
+.sidebar nav a { padding: 10px 12px; min-height: 44px; text-decoration: none; border-radius: var(--nav-radius); }
+.sidebar nav a:hover:not([aria-current="page"]) { background: var(--mint); }
 .sidebar nav a[aria-current="page"] { font-weight: 700; }
 .nav-heading { margin: 14px 12px 4px; font-size: .85rem; }
 .account-bar { min-height: 74px; padding: 12px clamp(16px, 4vw, 56px); border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 12px; }

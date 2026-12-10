@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { RouterLink, useRouter } from 'vue-router'
 import BrandMark from '../components/BrandMark.vue'
+import SidebarHighlight from '../components/SidebarHighlight.vue'
 import { account } from '../stores/session'
 import { api } from '../api/req001'
 import { roleLabels } from '../types/accounts'
@@ -25,6 +26,7 @@ function logout() {
     <aside class="sidebar">
       <BrandMark />
       <nav v-if="!account.mustChangePassword" aria-label="工作台导航">
+        <SidebarHighlight :active-path="$route.path" />
         <template v-if="account.role === 'admin'">
           <p class="nav-heading">账号管理</p>
           <RouterLink to="/admin/accounts/create">创建账号</RouterLink>
