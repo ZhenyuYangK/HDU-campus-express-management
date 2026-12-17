@@ -70,7 +70,7 @@ class Req001MySqlTest {
     @BeforeAll
     void prepare() throws Exception {
         assertThat(jdbc.queryForObject("SELECT VERSION()", String.class)).startsWith("8.4.");
-        for (String table : List.of("test_inbound_company", "test_outbound_company")) {
+        for (String table : List.of("test_outbound_company")) {
             jdbc.execute("""
                     CREATE TABLE %s (
                       id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -206,7 +206,9 @@ class Req001MySqlTest {
                         .statusCode())).toList();
         assertThat(attacks.stream().map(CompletableFuture::join).sorted().toList()).containsExactly(401, 401, 401, 401, 409);
         browser.login(phone, INITIAL, 409);
-        clock.advance(Duration.ofMinutes(5));
+        clock.advance(Duration.ofMinutes(5).minusNanos(1000));
+        browser.login(phone, INITIAL, 409);
+        clock.advance(Duration.ofNanos(1000));
         browser.login(phone, "Wrong456", 401);
         assertThat(jdbc.queryForObject("SELECT failed_login_count FROM account WHERE account_no=?", Integer.class, number)).isEqualTo(1);
         browser.login(number, INITIAL, 200);
@@ -243,11 +245,28 @@ class Req001MySqlTest {
                         .statusCode())).toList();
         assertThat(races.stream().map(CompletableFuture::join).sorted().toList()).containsExactly(201, 409);
         String oneId = one.path("companyId").asText();
-        jdbc.update("INSERT INTO test_inbound_company(company_id) VALUES (?)", oneId);
+        create("staff093", "历史经办员", "13800000093", "staff");
+        jdbc.update("""
+                INSERT INTO inbound_record(inbound_no,company_id,tracking_no,receiver_name,receiver_phone,
+                    location_code,pickup_code,arrived_at,inbound_operator_id,package_status)
+                SELECT 'RK20261217000001',?,'TEST-01','样例','13800000000','A-1','AB1234',NOW(),account_id,'RETURNED'
+                FROM account WHERE account_no='staff093'
+                """, oneId);
+        jdbc.update("""
+                INSERT INTO package_account_link(inbound_id)
+                SELECT inbound_id FROM inbound_record WHERE inbound_no='RK20261217000001'
+                """);
+        jdbc.update("""
+                INSERT INTO return_record(return_no,inbound_id,return_source,return_reason,return_destination,
+                    started_at,started_by,completed_at,handler_id)
+                SELECT 'TJ20261217000001',inbound_id,'人工异常','包装破损','退回寄件人',
+                    arrived_at,inbound_operator_id,arrived_at,inbound_operator_id
+                FROM inbound_record WHERE inbound_no='RK20261217000001'
+                """);
         var renamed = admin.send("PUT", "/courier-companies/" + oneId, Map.of("companyName", "乙"), 200);
         assertThat(renamed.path("companyId").asText()).isEqualTo(oneId);
         assertThat(jdbc.queryForObject("""
-                SELECT c.company_name FROM test_inbound_company r JOIN courier_company c USING (company_id)
+                SELECT c.company_name FROM inbound_record r JOIN courier_company c USING (company_id)
                 WHERE c.company_id=?
                 """, String.class, oneId)).isEqualTo("乙");
         admin.send("PUT", "/courier-companies/" + oneId, Map.of("companyName", longName), 409);
@@ -387,7 +406,9 @@ class Req001MySqlTest {
     }
 
     static final class TestClock extends Clock {
-        private final AtomicReference<Instant> time = new AtomicReference<>(Instant.now());
+        // Match login_blocked_until DATETIME(6) so the exact expiry assertion has no sub-microsecond rounding.
+        private final AtomicReference<Instant> time = new AtomicReference<>(
+                Instant.now().truncatedTo(java.time.temporal.ChronoUnit.MICROS));
         void advance(Duration duration) { time.updateAndGet(value -> value.plus(duration)); }
         @Override public Instant instant() { return time.get(); }
         @Override public ZoneId getZone() { return ZoneOffset.UTC; }
@@ -398,9 +419,6 @@ class Req001MySqlTest {
     static class TestBeans {
         static final AtomicBoolean FAIL_OUTBOUND = new AtomicBoolean();
         @Bean @Primary TestClock testClock() { return new TestClock(); }
-        @Bean CompanyReferenceSource inbound(JdbcTemplate jdbc) {
-            return source(jdbc, CompanyReferenceSource.Side.INBOUND, "test_inbound_company", new AtomicBoolean());
-        }
         @Bean CompanyReferenceSource outbound(JdbcTemplate jdbc) {
             return source(jdbc, CompanyReferenceSource.Side.OUTBOUND, "test_outbound_company", FAIL_OUTBOUND);
         }
