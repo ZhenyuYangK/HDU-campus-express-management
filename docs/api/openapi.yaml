@@ -1,8 +1,8 @@
 openapi: 3.0.3
 info:
   title: 校园快递收发系统公共接口契约
-  version: 0.2.0-draft
-  description: REQ-001任务分支接口草案，认证采用服务端Session及HttpOnly Cookie。
+  version: 0.3.0-draft
+  description: REQ-001、REQ-002接口草案，认证采用服务端Session及HttpOnly Cookie。
 servers:
   - url: http://localhost:8080/api/v1
     description: 本地后端，应用初始化并启动后生效
@@ -613,6 +613,818 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '500':
           $ref: '#/components/responses/InternalError'
+  /inbounds/options:
+    get:
+      tags:
+      - REQ-002
+      operationId: inboundOptions
+      summary: 获取工作人员入库选项
+      x-functions:
+      - FUNC-002-01
+      x-roles:
+      - staff
+      x-allow-password-change-required: false
+      security:
+      - sessionCookie: []
+      parameters:
+      - $ref: '#/components/parameters/RequestId'
+      responses:
+        '200':
+          description: 成功。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessResponse'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/InboundOptions'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /inbounds/check:
+    get:
+      tags:
+      - REQ-002
+      operationId: checkInbound
+      summary: 核对未办结同号记录和最近办结候选
+      x-functions:
+      - FUNC-002-01
+      x-roles:
+      - staff
+      x-allow-password-change-required: false
+      security:
+      - sessionCookie: []
+      parameters:
+      - $ref: '#/components/parameters/RequestId'
+      - in: query
+        name: companyId
+        required: true
+        schema:
+          $ref: '#/components/schemas/AccountId'
+      - in: query
+        name: trackingNo
+        required: true
+        schema:
+          type: string
+          description: 去首尾空白后为1～30个半角字母、数字或短横线。转大写并保留前导零。
+      responses:
+        '200':
+          description: 成功。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessResponse'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/InboundCheck'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /inbounds:
+    post:
+      tags:
+      - REQ-002
+      operationId: registerInbound
+      summary: 登记入库或确认重新入库
+      x-functions:
+      - FUNC-002-01
+      x-roles:
+      - staff
+      x-allow-password-change-required: false
+      security:
+      - sessionCookie: []
+      parameters:
+      - $ref: '#/components/parameters/RequestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InboundInput'
+      responses:
+        '200':
+          description: 成功，重复提交返回原办理结果。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessResponse'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/InboundReceipt'
+        '201':
+          description: 首次创建成功。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessResponse'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/InboundReceipt'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    get:
+      tags:
+      - REQ-002
+      operationId: listInbounds
+      summary: 查询记录、待关联清单或退件工作台
+      x-functions:
+      - FUNC-002-05
+      x-roles:
+      - staff
+      - admin
+      x-allow-password-change-required: false
+      security:
+      - sessionCookie: []
+      parameters:
+      - $ref: '#/components/parameters/RequestId'
+      - in: query
+        name: packageStatus
+        required: false
+        schema:
+          $ref: '#/components/schemas/ParcelStatus'
+      - in: query
+        name: linkStatus
+        required: false
+        schema:
+          type: string
+          enum:
+          - 待关联
+          - 已关联
+      - in: query
+        name: keyword
+        required: false
+        description: 去首尾空白后最多50个字符，按字面匹配运单号、收件人姓名或收件手机号。
+        schema:
+          type: string
+          maxLength: 50
+      - in: query
+        name: startDate
+        required: false
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: endDate
+        required: false
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: pendingOnly
+        required: false
+        schema:
+          type: boolean
+      - in: query
+        name: returnSource
+        required: false
+        schema:
+          type: string
+          enum:
+          - 学生拒收
+          - 人工异常
+      - in: query
+        name: timeField
+        required: false
+        schema:
+          type: string
+          enum:
+          - arrivedAt
+          - startedAt
+          - completedAt
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: 成功。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessResponse'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/InboundPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /inbounds/{inboundNo}:
+    get:
+      tags:
+      - REQ-002
+      operationId: getInbound
+      summary: 按角色读取记录详情
+      x-functions:
+      - FUNC-002-05
+      x-roles:
+      - staff
+      - admin
+      x-allow-password-change-required: false
+      security:
+      - sessionCookie: []
+      parameters:
+      - $ref: '#/components/parameters/RequestId'
+      - in: path
+        name: inboundNo
+        required: true
+        schema:
+          type: string
+          pattern: ^RK[0-9]{14}$
+      responses:
+        '200':
+          description: 成功。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessResponse'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/InboundDetail'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /inbounds/{inboundNo}/duplicate-confirmations:
+    post:
+      tags:
+      - REQ-002
+      operationId: confirmDuplicate
+      summary: 记录核对结论，两种结论均不新增入库
+      x-functions:
+      - FUNC-002-01
+      x-roles:
+      - staff
+      x-allow-password-change-required: false
+      security:
+      - sessionCookie: []
+      parameters:
+      - $ref: '#/components/parameters/RequestId'
+      - in: path
+        name: inboundNo
+        required: true
+        schema:
+          type: string
+          pattern: ^RK[0-9]{14}$
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DuplicateInput'
+      responses:
+        '200':
+          description: 成功，重复提交返回原办理结果。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessResponse'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/InboundReceipt'
+        '201':
+          description: 首次创建成功。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessResponse'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/InboundReceipt'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /inbounds/{inboundNo}/candidate:
+    post:
+      tags:
+      - REQ-002
+      operationId: previewStudent
+      summary: 按学号核对补关联或按新手机号预览归属，二选一
+      x-functions:
+      - FUNC-002-02
+      x-roles:
+      - staff
+      x-allow-password-change-required: false
+      security:
+      - sessionCookie: []
+      parameters:
+      - $ref: '#/components/parameters/RequestId'
+      - in: path
+        name: inboundNo
+        required: true
+        schema:
+          type: string
+          pattern: ^RK[0-9]{14}$
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CandidateInput'
+      responses:
+        '200':
+          description: 成功。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessResponse'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/LinkCandidate'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /inbounds/{inboundNo}/link:
+    post:
+      tags:
+      - REQ-002
+      operationId: linkStudent
+      summary: 人工补关联
+      x-functions:
+      - FUNC-002-02
+      x-roles:
+      - staff
+      x-allow-password-change-required: false
+      security:
+      - sessionCookie: []
+      parameters:
+      - $ref: '#/components/parameters/RequestId'
+      - in: path
+        name: inboundNo
+        required: true
+        schema:
+          type: string
+          pattern: ^RK[0-9]{14}$
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LinkInput'
+      responses:
+        '200':
+          description: 成功。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessResponse'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/InboundReceipt'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /inbounds/{inboundNo}/returns:
+    post:
+      tags:
+      - REQ-002
+      operationId: startManualReturn
+      summary: 开始人工异常退件
+      x-functions:
+      - FUNC-002-03
+      x-roles:
+      - staff
+      x-allow-password-change-required: false
+      security:
+      - sessionCookie: []
+      parameters:
+      - $ref: '#/components/parameters/RequestId'
+      - in: path
+        name: inboundNo
+        required: true
+        schema:
+          type: string
+          pattern: ^RK[0-9]{14}$
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+              - $ref: '#/components/schemas/StartReturnInput'
+              - type: object
+                required: [returnReason]
+                properties:
+                  returnReason:
+                    not:
+                      enum: [学生拒收]
+      responses:
+        '200':
+          description: 成功，重复提交返回原办理结果。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessResponse'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/InboundReceipt'
+        '201':
+          description: 首次创建成功。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessResponse'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/InboundReceipt'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /inbounds/{inboundNo}/refusals/{requestNo}/returns:
+    post:
+      tags:
+      - REQ-002
+      operationId: startRefusalReturn
+      summary: 按当前拒收申请开始退件
+      x-functions:
+      - FUNC-002-03
+      x-roles:
+      - staff
+      x-allow-password-change-required: false
+      security:
+      - sessionCookie: []
+      parameters:
+      - $ref: '#/components/parameters/RequestId'
+      - in: path
+        name: inboundNo
+        required: true
+        schema:
+          type: string
+          pattern: ^RK[0-9]{14}$
+      - in: path
+        name: requestNo
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 32
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StartReturnInput'
+      responses:
+        '200':
+          description: 成功，重复提交返回原办理结果。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessResponse'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/InboundReceipt'
+        '201':
+          description: 首次创建成功。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessResponse'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/InboundReceipt'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /returns/{returnNo}/completion:
+    post:
+      tags:
+      - REQ-002
+      operationId: completeReturn
+      summary: 确认已实际交接
+      x-functions:
+      - FUNC-002-03
+      x-roles:
+      - staff
+      x-allow-password-change-required: false
+      security:
+      - sessionCookie: []
+      parameters:
+      - $ref: '#/components/parameters/RequestId'
+      - in: path
+        name: returnNo
+        required: true
+        schema:
+          type: string
+          pattern: ^TJ[0-9]{14}$
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CompleteReturnInput'
+      responses:
+        '200':
+          description: 成功。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessResponse'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/InboundReceipt'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /inbounds/{inboundNo}/corrections:
+    post:
+      tags:
+      - REQ-002
+      operationId: correctInbound
+      summary: 更正入库字段或追加说明
+      x-functions:
+      - FUNC-002-04
+      x-roles:
+      - staff
+      x-allow-password-change-required: false
+      security:
+      - sessionCookie: []
+      parameters:
+      - $ref: '#/components/parameters/RequestId'
+      - in: path
+        name: inboundNo
+        required: true
+        schema:
+          type: string
+          pattern: ^RK[0-9]{14}$
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CorrectionInput'
+      responses:
+        '200':
+          description: 成功，重复提交返回原办理结果。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessResponse'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/InboundReceipt'
+        '201':
+          description: 首次创建成功。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessResponse'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/InboundReceipt'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /returns/{returnNo}/corrections:
+    post:
+      tags:
+      - REQ-002
+      operationId: correctReturn
+      summary: 更正退件字段或追加说明
+      x-functions:
+      - FUNC-002-04
+      x-roles:
+      - staff
+      x-allow-password-change-required: false
+      security:
+      - sessionCookie: []
+      parameters:
+      - $ref: '#/components/parameters/RequestId'
+      - in: path
+        name: returnNo
+        required: true
+        schema:
+          type: string
+          pattern: ^TJ[0-9]{14}$
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CorrectionInput'
+      responses:
+        '200':
+          description: 成功，重复提交返回原办理结果。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessResponse'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/InboundReceipt'
+        '201':
+          description: 首次创建成功。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessResponse'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/InboundReceipt'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
 components:
   securitySchemes:
     sessionCookie:
@@ -899,6 +1711,476 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/FieldError'
+    InboundOptions:
+      type: object
+      additionalProperties: false
+      required:
+      - companies
+      - locations
+      properties:
+        companies:
+          type: array
+          items:
+            $ref: '#/components/schemas/Company'
+        locations:
+          type: array
+          items:
+            $ref: '#/components/schemas/LocationCode'
+    InboundInput:
+      type: object
+      additionalProperties: false
+      required:
+      - submissionId
+      - companyId
+      - trackingNo
+      - receiverName
+      - receiverPhone
+      - locationCode
+      properties:
+        submissionId:
+          type: string
+          pattern: ^[a-zA-Z0-9_-]{1,64}$
+          description: 同一办理人及操作的重试复用。换内容须更换标识。
+        companyId:
+          $ref: '#/components/schemas/AccountId'
+        trackingNo:
+          type: string
+          description: 去首尾空白后为1～30个半角字母、数字或短横线。转大写并保留前导零。
+        receiverName:
+          $ref: '#/components/schemas/AccountName'
+        receiverPhone:
+          $ref: '#/components/schemas/Phone'
+        locationCode:
+          $ref: '#/components/schemas/LocationCode'
+        previousInboundNo:
+          type: string
+          pattern: ^RK[0-9]{14}$
+        sameParcel:
+          type: boolean
+          enum: [true]
+      oneOf:
+      - required: [previousInboundNo, sameParcel]
+      - not:
+          anyOf:
+          - required: [previousInboundNo]
+          - required: [sameParcel]
+    DuplicateInput:
+      type: object
+      additionalProperties: false
+      required:
+      - submissionId
+      - companyId
+      - trackingNo
+      - isDuplicate
+      properties:
+        submissionId:
+          type: string
+          pattern: ^[a-zA-Z0-9_-]{1,64}$
+          description: 同一办理人及操作的重试复用。换内容须更换标识。
+        companyId:
+          $ref: '#/components/schemas/AccountId'
+        trackingNo:
+          type: string
+          description: 去首尾空白后为1～30个半角字母、数字或短横线。转大写并保留前导零。
+        isDuplicate:
+          type: boolean
+    LinkInput:
+      type: object
+      additionalProperties: false
+      required:
+      - submissionId
+      - studentNo
+      - confirmed
+      - version
+      properties:
+        submissionId:
+          type: string
+          pattern: ^[a-zA-Z0-9_-]{1,64}$
+          description: 同一办理人及操作的重试复用。换内容须更换标识。
+        studentNo:
+          type: string
+          pattern: ^[0-9]{8}$
+        confirmed:
+          type: boolean
+          enum: [true]
+        version:
+          type: integer
+          minimum: 0
+    CandidateInput:
+      type: object
+      oneOf:
+      - required: [receiverPhone]
+      - required: [studentNo]
+      additionalProperties: false
+      properties:
+        receiverPhone:
+          $ref: '#/components/schemas/Phone'
+        studentNo:
+          type: string
+          pattern: ^[0-9]{8}$
+    LinkCandidate:
+      type: object
+      additionalProperties: false
+      required:
+      - matched
+      - version
+      properties:
+        matched:
+          type: boolean
+        accountId:
+          $ref: '#/components/schemas/AccountId'
+        maskedName:
+          type: string
+        version:
+          type: integer
+          minimum: 0
+    StartReturnInput:
+      description: 人工异常必须指定非学生拒收的原因。拒收入口未传原因时默认学生拒收。选其他须填原因说明。
+      type: object
+      additionalProperties: false
+      required:
+      - submissionId
+      - version
+      - returnDestination
+      properties:
+        submissionId:
+          type: string
+          pattern: ^[a-zA-Z0-9_-]{1,64}$
+          description: 同一办理人及操作的重试复用。换内容须更换标识。
+        version:
+          type: integer
+          minimum: 0
+        returnReason:
+          type: string
+          enum:
+          - 学生拒收
+          - 包装破损
+          - 面单信息不全或污损
+          - 错分错投
+          - 违禁品或无法投递
+          - 其他
+        reasonDetail:
+          type: string
+          maxLength: 200
+        returnDestination:
+          type: string
+          enum:
+          - 退回原快递公司
+          - 退回寄件人
+    CompleteReturnInput:
+      type: object
+      additionalProperties: false
+      required:
+      - submissionId
+      - version
+      - handedOver
+      properties:
+        submissionId:
+          type: string
+          pattern: ^[a-zA-Z0-9_-]{1,64}$
+          description: 同一办理人及操作的重试复用。换内容须更换标识。
+        version:
+          type: integer
+          minimum: 0
+        handedOver:
+          type: boolean
+          enum: [true]
+    CorrectionInput:
+      type: object
+      oneOf:
+      - required: [field, value]
+        not:
+          required: [note]
+      - required: [note]
+        not:
+          anyOf:
+          - required: [field]
+          - required: [value]
+          - required: [expectedAccountId]
+      additionalProperties: false
+      required:
+      - submissionId
+      - version
+      - reason
+      properties:
+        submissionId:
+          type: string
+          pattern: ^[a-zA-Z0-9_-]{1,64}$
+          description: 同一办理人及操作的重试复用。换内容须更换标识。
+        version:
+          type: integer
+          minimum: 0
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 200
+        field:
+          type: string
+          enum:
+          - receiverName
+          - receiverPhone
+          - trackingNo
+          - locationCode
+          - returnReason
+          - reasonDetail
+          - returnDestination
+        value:
+          type: string
+        expectedAccountId:
+          type: string
+          description: 手机号预览匹配的内部ID，无匹配时传NONE。
+        note:
+          type: string
+          minLength: 1
+          maxLength: 500
+    InboundReceipt:
+      type: object
+      additionalProperties: false
+      required:
+      - inboundNo
+      - packageStatus
+      - version
+      - eventTime
+      properties:
+        inboundNo:
+          type: string
+          pattern: ^RK[0-9]{14}$
+        packageStatus:
+          $ref: '#/components/schemas/ParcelStatus'
+        version:
+          type: integer
+          minimum: 0
+        returnNo:
+          type: string
+          pattern: ^TJ[0-9]{14}$
+        pickupCode:
+          type: string
+          pattern: ^[A-Z0-9]{6}$
+        locationCode:
+          $ref: '#/components/schemas/LocationCode'
+        linkStatus:
+          type: string
+          enum:
+          - 待关联
+          - 已关联
+        changed:
+          type: boolean
+        eventTime:
+          type: string
+          format: date-time
+    ReturnInfo:
+      type: object
+      additionalProperties: false
+      required:
+      - returnNo
+      - returnSource
+      - returnReason
+      - returnDestination
+      - startedAt
+      - startedBy
+      properties:
+        returnNo:
+          type: string
+          pattern: ^TJ[0-9]{14}$
+        returnSource:
+          type: string
+          enum:
+          - 学生拒收
+          - 人工异常
+        returnReason:
+          type: string
+          enum:
+          - 学生拒收
+          - 包装破损
+          - 面单信息不全或污损
+          - 错分错投
+          - 违禁品或无法投递
+          - 其他
+        reasonDetail:
+          type: string
+        returnDestination:
+          type: string
+          enum:
+          - 退回原快递公司
+          - 退回寄件人
+        refusalRequestNo:
+          type: string
+        startedAt:
+          type: string
+          format: date-time
+        startedBy:
+          type: string
+        completedAt:
+          type: string
+          format: date-time
+        completedBy:
+          type: string
+    InboundRow:
+      type: object
+      additionalProperties: false
+      required:
+      - inboundNo
+      - companyId
+      - companyName
+      - trackingNo
+      - receiverName
+      - receiverPhone
+      - locationCode
+      - packageStatus
+      - linkStatus
+      - arrivedAt
+      - version
+      properties:
+        inboundNo:
+          type: string
+          pattern: ^RK[0-9]{14}$
+        companyId:
+          $ref: '#/components/schemas/AccountId'
+        companyName:
+          type: string
+        trackingNo:
+          type: string
+        receiverName:
+          type: string
+        receiverPhone:
+          type: string
+        locationCode:
+          $ref: '#/components/schemas/LocationCode'
+        packageStatus:
+          $ref: '#/components/schemas/ParcelStatus'
+        linkStatus:
+          type: string
+          enum:
+          - 待关联
+          - 已关联
+        arrivedAt:
+          type: string
+          format: date-time
+        version:
+          type: integer
+          minimum: 0
+        returnInfo:
+          $ref: '#/components/schemas/ReturnInfo'
+    InboundPage:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      - page
+      - size
+      - total
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/InboundRow'
+        page:
+          type: integer
+          minimum: 0
+        size:
+          type: integer
+          minimum: 0
+        total:
+          type: integer
+          minimum: 0
+    InboundCheck:
+      type: object
+      additionalProperties: false
+      properties:
+        open:
+          $ref: '#/components/schemas/InboundRow'
+        lastClosed:
+          $ref: '#/components/schemas/InboundRow'
+    CorrectionHistory:
+      type: object
+      additionalProperties: false
+      required:
+      - targetNo
+      - operator
+      - correctedAt
+      properties:
+        targetNo:
+          type: string
+        operator:
+          type: string
+        correctedAt:
+          type: string
+          format: date-time
+        reason:
+          type: string
+        note:
+          type: string
+        field:
+          type: string
+        beforeValue:
+          type: string
+        afterValue:
+          type: string
+        previousAccountId:
+          type: string
+        newAccountId:
+          type: string
+    RefusalInfo:
+      type: object
+      additionalProperties: false
+      required:
+      - requestNo
+      - status
+      - requestedAt
+      properties:
+        requestNo:
+          type: string
+        status:
+          $ref: '#/components/schemas/RefusalStatus'
+        requestedAt:
+          type: string
+          format: date-time
+        withdrawnAt:
+          type: string
+          format: date-time
+        reason:
+          type: string
+    InboundDetail:
+      type: object
+      additionalProperties: false
+      required:
+      - record
+      - operator
+      - corrections
+      - studentHistoryAvailable
+      properties:
+        record:
+          $ref: '#/components/schemas/InboundRow'
+        operator:
+          type: string
+        pickupCode:
+          type: string
+          pattern: ^[A-Z0-9]{6}$
+        previousInboundNo:
+          type: string
+          pattern: ^RK[0-9]{14}$
+        studentNo:
+          type: string
+        linkMethod:
+          type: string
+        linkedAt:
+          type: string
+          format: date-time
+        linkedBy:
+          type: string
+        corrections:
+          type: array
+          items:
+            $ref: '#/components/schemas/CorrectionHistory'
+        refusals:
+          type: array
+          items:
+            $ref: '#/components/schemas/RefusalInfo'
+        pickedUpAt:
+          type: string
+          format: date-time
+        studentHistoryAvailable:
+          type: boolean
   responses:
     BadRequest:
       description: 参数格式或字段校验失败，code为INVALID_ARGUMENT。
