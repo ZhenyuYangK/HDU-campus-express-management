@@ -201,8 +201,8 @@ try {
   await admin.getByText('公司名称已更新。', { exact: true }).waitFor()
   const deleteButton = admin.getByRole('button', { name: '删除 ' + renamedCompany })
   await deleteButton.click()
-  await admin.getByText(/暂无法核实收件和寄件引用/).waitFor()
-  await screenshot(admin, 'UI-001-10-真实引用未接入')
+  await admin.getByText(/暂无法核实寄件引用/).waitFor()
+  await screenshot(admin, 'UI-001-10-寄件引用未接入')
   await admin.getByRole('button', { name: '返回清单' }).click()
   assert.ok(await deleteButton.isVisible())
 

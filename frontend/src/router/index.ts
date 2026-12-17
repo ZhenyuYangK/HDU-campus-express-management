@@ -10,6 +10,8 @@ import CompaniesView from '../views/CompaniesView.vue'
 import LocationsView from '../views/LocationsView.vue'
 import type { Role } from '../types/accounts'
 
+const records = () => import('../views/inbound/RecordsView.vue')
+
 export const home: Record<Role, string> = {
   student: '/student',
   staff: '/staff',
@@ -27,6 +29,12 @@ export const router = createRouter({
         { path: '', redirect: '/login' },
         { path: 'student', component: HomeView, meta: { role: 'student' } },
         { path: 'staff', component: HomeView, meta: { role: 'staff' } },
+        { path: 'staff/inbounds', component: () => import('../views/inbound/IntakeView.vue'), meta: { role: 'staff' } },
+        { path: 'staff/pending', component: records, props: { page: 'pending' }, meta: { role: 'staff' } },
+        { path: 'staff/returns', component: records, props: { page: 'returns' }, meta: { role: 'staff' } },
+        { path: 'staff/corrections', component: records, props: { page: 'corrections' }, meta: { role: 'staff' } },
+        { path: 'staff/records', component: records, props: { page: 'records' }, meta: { role: 'staff' } },
+        { path: 'admin/inbounds', component: records, props: { page: 'records' }, meta: { role: 'admin' } },
         { path: 'password', component: PasswordView },
         { path: 'admin/accounts/create', component: CreateAccountView, meta: { role: 'admin' } },
         { path: 'admin/accounts/reset', component: AccountIdentityView, props: { mode: 'reset' }, meta: { role: 'admin' } },

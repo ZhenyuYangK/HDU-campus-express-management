@@ -67,8 +67,20 @@ function logout() {
           <p class="nav-heading">基础信息</p>
           <RouterLink to="/admin/reference/companies">快递公司</RouterLink>
           <RouterLink to="/admin/reference/locations">存放位置</RouterLink>
+          <p class="nav-heading">收件与退件</p>
+          <RouterLink to="/admin/inbounds">记录查询（只读）</RouterLink>
         </template>
-        <RouterLink v-else :to="home[account.role]">首页</RouterLink>
+        <template v-else>
+          <RouterLink :to="home[account.role]">首页</RouterLink>
+          <template v-if="account.role === 'staff'">
+            <p class="nav-heading">收件与退件</p>
+            <RouterLink to="/staff/inbounds">收件入库</RouterLink>
+            <RouterLink to="/staff/pending">待关联补关联</RouterLink>
+            <RouterLink to="/staff/returns">退件办理</RouterLink>
+            <RouterLink to="/staff/corrections">记录更正</RouterLink>
+            <RouterLink to="/staff/records">记录查询</RouterLink>
+          </template>
+        </template>
         <p class="nav-heading">账号安全</p>
         <RouterLink to="/password">修改密码</RouterLink>
       </nav>
