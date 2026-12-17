@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>校园驿站 · 收件与退件手工测试单</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#173835;--dim:#516964;--green:#00695d;--line:#d7e3df;--light:#e9f5ef}
+body{margin:0;background:#f6f7f3;color:var(--ink);font:15px/1.65 "Microsoft YaHei",sans-serif}
+main{max-width:1150px;margin:auto;padding:32px 24px 54px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+h1,h2,p{margin:0}h1{font-size:clamp(24px,4vw,34px);letter-spacing:1px}h2{font-size:20px;margin:25px 0 5px}
+h2 span,.eyebrow{color:var(--green);font:bold 14px/1.5 Consolas,monospace;letter-spacing:1px}
+h2 span{margin-right:12px}
+a{color:var(--green);text-underline-offset:3px;font-weight:600}header a,button{border-radius:7px;padding:8px 14px;border:1px solid var(--green);cursor:pointer;text-decoration:none;font:inherit}
+header a{display:inline-block;background:var(--green);color:white}
+button{color:var(--green);background:#fff;padding:4px 10px}
+small,.sub,footer{color:var(--dim);font-size:14px}
+.banner{background:var(--light);border-left:4px solid var(--green);padding:13px 16px;margin-top:17px}
+.grid{overflow:auto;border-radius:10px;border:1px solid var(--line);background:white;margin:12px 0}
+table{border-collapse:collapse;width:100%;text-align:left}
+th{background:#ecf1ed;font-size:14px;color:#3d5953}
+td,th{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border:0}
+#parcels{white-space:nowrap}
+input{accent-color:var(--green);width:17px;height:17px;vertical-align:middle;margin:0 8px 0 0;cursor:pointer}
+tr:has(:checked){background:#f1f9f3}
+code{font:600 15px/1.6 Consolas,"Microsoft YaHei",monospace;color:var(--green);font-variant-numeric:tabular-nums}
+code[role]{cursor:copy;border-bottom:1px dotted #74a99b}
+code[role]:hover,code[role]:focus{background:#d6f1e8}
+em{font-size:13px;font-style:normal;padding:3px 7px;background:var(--light);border-radius:4px;color:#075d4f}
+em.wait{background:#fff1db;color:#8f4a0c}
+.steps th:first-child{width:20%}.steps th:last-child{width:30%}.steps td:first-child{font-weight:600}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}
+article{padding:14px 18px;border-radius:10px;border:1px solid var(--line);background:white}
+article b{display:block;margin-bottom:5px;color:var(--green)}
+footer{margin-top:20px;border-top:1px solid var(--line);padding-top:14px}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#103e39;color:white;border-radius:8px;padding:9px 15px;pointer-events:none}
+#toast:empty{display:none}
+@media(max-width:760px){main{padding:18px 14px}.steps table,.steps tbody,.steps td,.steps tr{display:block}.steps thead{display:none}.steps tr{padding:10px 12px;border-bottom:1px solid var(--line)}.steps td{border:0;padding:3px 0}.steps td:last-child{color:var(--green)}.steps td:last-child:before{content:"预期　";font-weight:bold}.checks{grid-template-columns:1fr}}
+@page{size:A4;margin:13mm}
+@media print{body,small,.sub,footer,code,em,th{font-size:10pt}main{padding:0}body{background:white}header a,button,#toast,.screen{display:none}h1{font-size:19pt}h2{font-size:14pt;margin-top:12px}td,th{padding:5px}.grid{overflow:visible}tr,article{break-inside:avoid}.second{break-before:page}code[role]{border:0}#temp{display:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><div class="eyebrow">校园驿站　/　REQ-001 + REQ-002　/　XS26</div><h1>收件与退件手工测试单</h1></div>
+<a href="http://localhost:5173/login" target="_blank" rel="noopener">打开本机登录页 ↗</a>
+</header>
+<div class="banner"><b>先用工作人员 <code>staff001</code> 入库，再用管理员 <code>admin001</code> 建号。</b>
+若提前创建学生 <code>20260002</code>，第02件会自动关联，无法演示人工补关联。<p class="screen">点击虚线文字即可复制。勾选仅标记本页进度，刷新后清空。清单不会连接接口、提交表单或保存密码。</p></div>
+
+<h2><span>01</span>按表登记8件包裹</h2>
+<p>进入<a href="http://localhost:5173/staff/inbounds" target="_blank" rel="noopener">收件入库</a>，按列填写，点「保存入库」，核对标签，再点「继续入库」。编号01～08仅用于本单。<b id="progress" class="screen"></b></p>
+<div class="grid"><table id="parcels">
+<thead><tr><th>序号</th><th>快递公司</th><th>运单号</th><th>收件人姓名</th><th>收件手机号</th><th>存放位置</th><th>初始关联</th><th>测试用途</th></tr></thead>
+<tbody>
+<tr><td><label><input type="checkbox">01</label></td><td>顺丰速运</td><td><code>00xs26-01</code></td><td><code>林知夏</code></td><td><code>13900000001</code></td><td>A-1</td><td><em>已关联</em></td><td>自动匹配、查重</td></tr>
+<tr><td><label><input type="checkbox">02</label></td><td>京东快递</td><td><code>XS26-02</code></td><td><code>陈以安</code></td><td><code>13900000002</code></td><td>B-2</td><td><em class="wait">待关联</em></td><td>先入库，后建号</td></tr>
+<tr><td><label><input type="checkbox">03</label></td><td>中通快递</td><td><code>XS26-03</code></td><td><code>周小满</code></td><td><code>13900000003</code></td><td>C-3</td><td><em class="wait">待关联</em></td><td>手机号不符</td></tr>
+<tr><td><label><input type="checkbox">04</label></td><td>韵达快递</td><td><code>XS26-04</code></td><td><code>林知夏</code></td><td><code>13900000004</code></td><td>D-4</td><td><em class="wait">待关联</em></td><td>手机号录错</td></tr>
+<tr><td><label><input type="checkbox">05</label></td><td>圆通速递</td><td><code>XS26-05</code></td><td><code>林知夏</code></td><td><code>13900000001</code></td><td>E-5</td><td><em>已关联</em></td><td>保留退件中</td></tr>
+<tr><td><label><input type="checkbox">06</label></td><td>申通快递</td><td><code>XS26-06</code></td><td><code>林知夏</code></td><td><code>13900000001</code></td><td>F-6</td><td><em>已关联</em></td><td>退件完成、追加说明</td></tr>
+<tr><td><label><input type="checkbox">07</label></td><td>京东快递</td><td><code>00XS26-01</code></td><td><code>林知夏</code></td><td><code>13900000001</code></td><td>G-1</td><td><em>已关联</em></td><td>跨公司同号</td></tr>
+<tr><td><label><input type="checkbox">08</label></td><td>极兔速递</td><td><code>XS26-08</code></td><td><code>许星河</code></td><td><code>13900000005</code></td><td>L-6</td><td><em class="wait">待关联</em></td><td>层位边界、位置更正</td></tr>
+</tbody></table></div>
+<p class="sub">预设学生20260001绑定13900000001，面单姓名「林知夏」为合成样例。按手机号匹配，另4个号码起初未绑定。每件都应为待取件。入库编号、取件码、时间、退件编号由系统生成，请勿照填序号。记下02的取件码与到站时间供核对。</p>
+
+<h2><span>02</span>在创建账号前检查查重和输入错误</h2>
+<div class="grid steps"><table>
+<thead><tr><th>页面与样例</th><th>操作</th><th>预期结果</th></tr></thead>
+<tbody>
+<tr><td>收件入库 · 01/07</td><td>选顺丰速运，填 <code>00XS26-01</code>，点「查重」→「确认重复」。再查一次，选「不同包裹」。</td><td>都命中顺丰01，均不新增。前导零保留，字母转大写。京东07独立存在。</td></tr>
+<tr><td>收件入库 · 格式</td><td>沿用01其他字段，运单改为 <code>XS26_09</code>，点「保存入库」。再改为 <code>XS26-09</code>，手机号填 <code>1390000000</code>，再次保存。</td><td>依次拦截下划线和10位手机号，两次均不入库。</td></tr>
+<tr><td>待关联补关联 · 03</td><td>搜 <code>XS26-03</code>，点「补关联」，输入学号 <code>20260001</code>，点「核对账号」。</td><td>提示手机号不一致，03仍待关联。</td></tr>
+</tbody></table></div>
+<h2><span>03</span>切换管理员，创建1个学生账号</h2>
+<p>退出工作人员账号，用 <code>admin001</code> 打开<a href="http://localhost:5173/admin/accounts/create" target="_blank" rel="noopener">创建账号</a>。固定角色选「学生」，账号填 <code>20260002</code>，账号姓名填 <code>陈以安</code>，绑定手机号填 <code>13900000002</code>。初始密码用8～20位半角字母和数字组合。<button type="button" id="generate">本机生成临时密码</button> <code id="temp"></code></p>
+<p class="sub">保存前自行妥善保管临时密码。创建成功后，学生首次登录须改密，补关联无需学生登录。可再用同一学号和未占用的13900000004测试学号重复，或用20260003与13900000002测试手机号重复，均应拒绝创建。两项都应填写姓名及合规初始密码。</p>
+<section class="second">
+<h2><span>04</span>切回工作人员，逐件办理</h2>
+<p>用 <code>staff001</code> 登录。用「运单号、收件人或手机号」搜索下列运单，点击「查询」。记录更正页顶端的「入库记录编号」只接受系统生成的RK编号。</p>
+<div class="grid steps"><table>
+<thead><tr><th>页面与样例</th><th>依次操作</th><th>预期结果</th></tr></thead>
+<tbody>
+<tr><td><a href="http://localhost:5173/staff/pending" target="_blank" rel="noopener">待关联补关联</a><br><code>XS26-02</code></td><td>点「补关联」，学生学号填 <code>20260002</code>，点「核对账号」，核对陈*后点「确认补关联」。</td><td>02从待关联清单消失。记录详情显示已关联，取件码和到站时间不变。</td></tr>
+<tr><td><a href="http://localhost:5173/staff/corrections" target="_blank" rel="noopener">记录更正</a><br><code>XS26-04</code></td><td>点「更正」，选「收件手机号」，改为 <code>13900000001</code>，更正原因填 <code>核对面单后修正尾号</code>。先「预览归属」，再「保存更正」。</td><td>04由待关联转为已关联，归属20260001。可查看手机号前后值和更正留痕。</td></tr>
+<tr><td>记录更正<br><code>XS26-08</code></td><td>将「存放位置」从L-6改为K-5，原因填 <code>包裹移至相邻货架</code>。可再用相同原因提交K-5。</td><td>首次修改成功，仍待关联。再次提交相同值不增加留痕。</td></tr>
+<tr><td><a href="http://localhost:5173/staff/returns" target="_blank" rel="noopener">退件办理</a><br><code>XS26-05</code></td><td>切到「人工发起」，点「开始退件」。退件原因选「包装破损」，说明填 <code>外箱底部破裂</code>，去向选「退回原快递公司」。点「确认开始退件」。<b>停在退件中。</b></td><td>下方退件中清单出现05，生成退件编号。先不要完成登记。</td></tr>
+<tr><td>记录更正<br><code>XS26-05</code></td><td>核对「入库记录」可选字段，再切换到「退件记录」，将「退件去向」改为「退回寄件人」，原因填 <code>承运方更新退件去向</code>。</td><td>退件中不能改收件手机号，允许单独改去向。05仍为退件中。</td></tr>
+<tr><td>退件办理<br><code>XS26-06</code></td><td>「人工发起」→「开始退件」。选「其他」和「退回原快递公司」，先留空原因说明提交，再填 <code>承运方通知召回</code> 后确认。</td><td>首次提示补充说明。补填后成功，06进入退件中。</td></tr>
+<tr><td>退件办理<br><code>XS26-06</code></td><td>在退件中点「完成登记」。先不勾交接确认，点「确认完成登记」。在本机模拟交接完成后勾选，再提交。</td><td>第一次被拦截，第二次成功。06转为已退件，退件中仅剩05。</td></tr>
+<tr><td>记录更正<br><code>XS26-06</code></td><td>点「追加说明」，对象选「退件记录」，说明填 <code>承运方已核对交接单</code>，更正原因填 <code>补记交接结果</code>，点「保存说明」。</td><td>只能追加说明，原值和已退件状态不变。详情可见追加内容。</td></tr>
+</tbody></table></div>
+<h2><span>05</span>按批次核对结果</h2>
+<p>完成上表后，在<a href="http://localhost:5173/staff/records" target="_blank" rel="noopener">记录查询</a>搜索 <code>XS26</code>。每次改筛选条件前先重置，再填入关键词。以下数字为首次按顺序执行的预期值。</p>
+<div class="checks">
+<article><b>包裹状态 · 共8件</b>待取件6件（01、02、03、04、07、08），退件中1件（05），已退件1件（06）。退件来源选「人工异常」应查到05和06。</article>
+<article><b>关联状态 · 已关联6件，待关联2件</b>待关联清单仅剩03、08。单搜 <code>00XS26-01</code> 有2条，分别属于顺丰和京东。搜 <code>陈以安</code> 有1条。</article>
+<article><b>管理员只读</b>切换到admin001，在<a href="http://localhost:5173/admin/inbounds" target="_blank" rel="noopener">记录查询（只读）</a>搜索XS26，应有8条。查看01详情，不展示取件码，也没有更正、补关联或退件按钮。</article>
+<article><b>可选加测 · 最后再做</b>按06原表填入全部字段，点「查重」→「同一包裹再次到站」→「保存入库」。旧记录仍为已退件，新增一笔待取件，批次总数变为9。</article>
+</div>
+<footer>仅供本机开发环境使用，姓名、手机号与运单均为合成样例。重复演练须更换批次号、待建学号及对应未占用手机号。学生拒收与自助取件依赖REQ-003，本单不模拟这些状态。表内为预期结果，未执行实际入库。</footer>
+</section>
+</main>
+<div id="toast" role="status"></div>
+<script>
+const toast = document.querySelector('#toast')
+let hide
+function notify(message) {
+  clearTimeout(hide)
+  toast.textContent = message
+  hide = setTimeout(() => toast.textContent = '', 1800)
+}
+function makeCopyable(el) {
+  el.tabIndex = 0
+  el.setAttribute('role','button')
+  el.title = '复制此值'
+  el.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(el.textContent)
+      notify('已复制')
+    } catch {
+      const range = document.createRange()
+      range.selectNodeContents(el)
+      const selection = window.getSelection()
+      selection.removeAllRanges()
+      selection.addRange(range)
+      notify('已选中，请手动复制')
+    }
+  }
+  el.onkeydown = event => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault()
+      el.click()
+    }
+  }
+}
+document.querySelectorAll('code:not(#temp)').forEach(makeCopyable)
+document.querySelector('#generate').onclick = () => {
+  const field = document.querySelector('#temp')
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789'
+  let password
+  do {
+    password = Array.from(crypto.getRandomValues(new Uint32Array(16)), n => alphabet[n % alphabet.length]).join('')
+  } while (!/[a-zA-Z]/.test(password) || !/[0-9]/.test(password))
+  field.textContent = password
+  makeCopyable(field)
+}
+function count() {
+  document.querySelector('#progress').textContent = '　已勾选 ' + document.querySelectorAll('#parcels input:checked').length + ' / 8'
+}
+document.querySelector('#parcels').addEventListener('change', count)
+count()
+</script>
+</body>
+</html>

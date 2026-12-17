@@ -2,7 +2,7 @@
 
 ## 当前范围
 
-本文件与`openapi.yaml`共同定义前后端公共协议，是项目工程约定。REQ-001业务端点已登记为任务分支草案。[项目计划书](../management/plans/project-plan.md)已确认学生、工作人员、管理员三类角色及业务范围，已确认的业务规则见[业务决策记录](../management/decisions.md)及[共享数据定义](../requirements/data-analysis/shared-data-dictionary.md)，具体权限映射、路径和数据字段在需求与设计阶段登记。取件采用学生自助核验、系统确认出库，执行[ADR-005](../management/decisions.md#adr-005跨文档分工统一与自助取件确认)。
+本文件与`openapi.yaml`共同定义前后端公共协议，是项目工程约定。REQ-001和REQ-002业务端点已登记为任务分支草案。[项目计划书](../management/plans/project-plan.md)已确认学生、工作人员、管理员三类角色及业务范围，已确认的业务规则见[业务决策记录](../management/decisions.md)及[共享数据定义](../requirements/data-analysis/shared-data-dictionary.md)，具体权限映射、路径和数据字段在需求与设计阶段登记。取件采用学生自助核验、系统确认出库，执行[ADR-005](../management/decisions.md#adr-005跨文档分工统一与自助取件确认)。
 
 OpenAPI是接口结构的唯一维护入口；本文件解释协作规则。两者发生冲突时必须一起修正，不允许前端、后端各维护一套不同定义。
 
@@ -108,6 +108,7 @@ GET读取资源，POST创建资源或执行已确认的业务动作，PUT完整�
 | 需求编号 | 方法与路径 | 权限 | 前端负责人 | 后端负责人 | 测试负责人 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- |
 | REQ-001 | 见下方REQ-001接口草案 | 按操作登记 | 杨振煜 | 杨振煜 | 张海睿统筹 | 草案 |
+| REQ-002 | 见下方REQ-002接口草案 | 工作人员办理，管理员只读 | 任奕阳 | 任奕阳 | 张海睿统筹 | 草案 |
 
 模块负责人已在[团队分工表](../management/team.md)确认：REQ-001杨振煜、REQ-002任奕阳、REQ-003张海睿、REQ-004沈翔宇、REQ-005戴靖桓。每人承担本模块的前后端实现与模块测试，张海睿负责系统测试统筹。表中“待登记”仅表示具体端点尚未登记，不表示模块无人负责。
 
@@ -144,3 +145,30 @@ Cookie名为`EXPRESS_SESSION`，HttpOnly，默认SameSite=Lax。刷新通过当�
 必填请求字段缺失、传null或传空字符串返回400。普通改密要求原密码，强制改密不需要原密码。登录格式不符在字段处提示，凭据不匹配返回401；达到5次失败或暂停期间返回409并提示暂停。账号、手机号和公司唯一冲突返回409并给出字段错误。身份核对资料发生变化返回409，页面须刷新身份资料并重新核对。引用冲突返回409，引用未核实时返回500并提示重试。删除凭据仅在两侧均确认无引用时签发，绑定当前会话和公司，取消不提交删除；会话保留最近64次核对凭据用于同一成功请求重试。公司与层位均为非分页集合。
 
 客户端提供的`X-Request-Id`合法时沿用，缺失或格式错误时生成有效值，响应头与响应体相同。账号和绑定手机号保持JSON字符串，可用`00120001`和`13800000001`核对前导零及手机号登录。登录标识带空白返回400，创建`staff001`时分配admin返回400，`Cafe`与`CAFÉ`在同一公司清单中冲突返回409。测试前置和预期见REQ-001验证报告。
+
+## REQ-002接口草案
+
+2026-12-17，TASK-003待联合评审。下表为FUNC-002尾号，路径相对/api/v1。除listInbounds和getInbound允许管理员只读外，均限已改密工作人员。学生通过REQ-003操作。原公司及层位管理API权限不变。
+
+| 功能 | 方法及路径 | operationId | 用途 |
+| --- | --- | --- | --- |
+| 01 | `GET /inbounds/options` | `inboundOptions` | 获取工作人员入库选项 |
+| 01 | `GET /inbounds/check` | `checkInbound` | 核对未办结同号记录和最近办结候选 |
+| 01 | `POST /inbounds` | `registerInbound` | 登记入库或确认重新入库 |
+| 05 | `GET /inbounds` | `listInbounds` | 查询记录、待关联清单或退件工作台 |
+| 05 | `GET /inbounds/{inboundNo}` | `getInbound` | 按角色读取记录详情 |
+| 01 | `POST /inbounds/{inboundNo}/duplicate-confirmations` | `confirmDuplicate` | 记录核对结论，两种结论均不新增入库 |
+| 02 | `POST /inbounds/{inboundNo}/candidate` | `previewStudent` | 按学号核对补关联或按新手机号预览归属，二选一 |
+| 02 | `POST /inbounds/{inboundNo}/link` | `linkStudent` | 人工补关联 |
+| 03 | `POST /inbounds/{inboundNo}/returns` | `startManualReturn` | 开始人工异常退件 |
+| 03 | `POST /inbounds/{inboundNo}/refusals/{requestNo}/returns` | `startRefusalReturn` | 按当前拒收申请开始退件 |
+| 03 | `POST /returns/{returnNo}/completion` | `completeReturn` | 确认已实际交接 |
+| 04 | `POST /inbounds/{inboundNo}/corrections` | `correctInbound` | 更正入库字段或追加说明 |
+| 04 | `POST /returns/{returnNo}/corrections` | `correctReturn` | 更正退件字段或追加说明 |
+
+- 写入时每次业务提交由客户端生成submissionId，双击和超时重试沿用同一标识。相同操作、办理人、标识与内容返回首次结果和200，内容或目标变化返回409。X-Request-Id只追踪请求。首次创建返回201，补关联、完成及无变化返回200。发生409后重新查询详情，失败响应data为null。
+- 入库示例为`{"submissionId":"demo1","companyId":"1","trackingNo":"ab-001","receiverName":"示例","receiverPhone":"13800000000","locationCode":"A-1"}`。查重成功返回200，命中未办结项时返回open，直接重复入库返回409。查重确认接受false。重新入库须传previousInboundNo及sameParcel=true，先前记录已办结且确系同一包裹。首次登记省略这两项。
+- 查询按到站时间、内部ID倒序。pendingOnly=true只查待取且待关联，改按升序。日期成对输入，UTC+08:00自然日含首尾，按timeField选择到站、开始或完成时间。关键词去首尾空白后最多50个字符，超长返回400。按字面模糊匹配运单、姓名或电话，%和_不作为通配符。清单及管理员详情脱敏。未接入REQ-003时studentHistoryAvailable=false，不将缺失的学生历史当作已核实的空结果。
+- 补关联、更正、开始及完成退件带查询所得version。补关联按8位学号预览并confirmed=true，保存时复核绑定手机号。手机号更正先传receiverPhone预览，再提交expectedAccountId或NONE。未完成更正每次传field、value及reason，已完成只传note和reason及公共提交字段。空串仅允许用于清除非必填原因说明。要更正为其他原因且当前无说明时，先补reasonDetail，再用最新version更正returnReason。无变化不新增留痕。详细白名单及状态见[实施方案](../design/detail/任奕阳_REQ-002/README.md#req-002编码实施方案)。
+- 开始退件必须选择去向。学生拒收入口携带当前申请号，原因省略时默认学生拒收，人工异常必须明确原因且不得选学生拒收。选其他须有说明。继续办理读取原详情，完成须handedOver=true。缺少必要的拒收协作实现时返回500并中止事务。
+- 必填字段缺失、null、空白或非法格式返回400，非必填项未提供时省略。未登录401，越权403，目标缺失404，业务冲突409，内部异常500。验收对应详细设计T01～T22，重点检查同号并发、归属变更、退件撤回竞争和角色脱敏。
