@@ -214,7 +214,9 @@ public class InboundService {
                         if (!Set.of("PICKED_UP", "RETURNED").contains(old.row().packageStatus())
                                 || !input.companyId().equals(old.row().companyId())
                                 || !number.equals(old.row().trackingNo()))
-                            throw conflict("上次记录不符合重新入库条件");
+                            throw conflict("previousInboundNo", "上次记录不符合重新入库条件，请重新查重");
+                        if (records.hasSuccessor(old.id()))
+                            throw conflict("previousInboundNo", "该记录已有后续入库，请重新查重并核对上次入库编号");
                     } else if (input.sameParcel() != null)
                         throw invalid("previousInboundNo", "请指定上次记录");
                     var student = records.student(phone, true, true);
