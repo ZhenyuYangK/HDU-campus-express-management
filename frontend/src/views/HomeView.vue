@@ -5,7 +5,10 @@ import { account } from '../stores/session'
 <template>
   <section v-if="account" class="page-heading home">
     <h1>{{ account.role === 'student' ? '学生首页' : '工作人员工作台' }}</h1>
-    <p v-if="account.role === 'student'">我的包裹与自助取件由REQ-003接入。</p>
+    <nav v-if="account.role === 'student'" class="staff-shortcuts" aria-label="快捷办理">
+      <RouterLink to="/student/parcels">我的包裹</RouterLink>
+      <RouterLink to="/student/pickup">自助取件 →</RouterLink>
+    </nav>
     <nav v-else class="staff-shortcuts" aria-label="快捷办理">
       <RouterLink to="/staff/inbounds">登记新包裹 →</RouterLink>
       <RouterLink to="/staff/pending">处理待关联包裹</RouterLink>
