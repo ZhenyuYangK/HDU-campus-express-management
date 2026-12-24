@@ -528,6 +528,46 @@ class Req002MySqlTest {
                 .isNotEqualTo(old);
     }
 
+    private void closeManual(String path) throws Exception {
+        var started = send(staff, path + "/returns", Map.of(
+                "submissionId", UUID.randomUUID().toString(), "version", 0,
+                "returnReason", "错分错投", "returnDestination", "退回寄件人"), 201);
+        send(other, "/returns/" + started.path("returnNo").asText() + "/completion", Map.of(
+                "submissionId", UUID.randomUUID().toString(), "version", 1, "handedOver", true), 200);
+    }
+
+    @Test
+    void chooseEarlierIndependentParcelAndRejectReusedHistory() throws Exception {
+        String first = create("MULTI-OLD", A);
+        String firstNo = send(staff, first, null, 200).at("/record/inboundNo").asText();
+        closeManual(first);
+        String second = create("MULTI-OLD", B);
+        closeManual(second);
+        var check = send(staff, "/inbounds/check?companyId=1&trackingNo=multi-old", null, 200);
+        assertThat("/inbounds/" + check.at("/lastClosed/inboundNo").asText()).isEqualTo(second);
+
+        var item = form("multi-old", A);
+        item.put("sameParcel", true);
+        item.put("previousInboundNo", firstNo);
+        item.put("companyId", "2");
+        send(staff, "/inbounds", item, 409);
+        item.put("companyId", "1");
+        item.put("trackingNo", "OTHER-TRACK");
+        send(staff, "/inbounds", item, 409);
+        item.put("trackingNo", "multi-old");
+        var issued = send(staff, "/inbounds", item, 201);
+        String third = "/inbounds/" + issued.path("inboundNo").asText();
+        assertThat(send(staff, third, null, 200).path("previousInboundNo").asText()).isEqualTo(firstNo);
+        assertThat(send(staff, "/inbounds", item, 200)).isEqualTo(issued);
+        closeManual(third);
+        item.put("submissionId", UUID.randomUUID().toString());
+        var duplicate = raw(staff, "/inbounds", item);
+        assertThat(duplicate.statusCode()).isEqualTo(409);
+        assertThat(duplicate.body()).contains("已有后续入库");
+        assertThat(send(staff, "/inbounds?keyword=MULTI-OLD", null, 200).path("total").asInt())
+                .isEqualTo(3);
+    }
+
     @Test
     void manualLinkAndCorrections() throws Exception {
         String path = create("LINK", "13600000000");

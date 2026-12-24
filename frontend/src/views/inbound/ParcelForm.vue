@@ -40,6 +40,8 @@ const before = computed(() => {
   return key === 'returnReason' || key === 'reasonDetail' || key === 'returnDestination' ? ret?.[key] : row[key]
 })
 const phone = computed(() => !props.done && field.value === 'receiverPhone')
+const samePhone = computed(() => phone.value && value.value === row.receiverPhone)
+const canLink = computed(() => row.packageStatus === 'PENDING_PICKUP' && row.linkStatus === '待关联')
 const returnReasons = (manual: boolean) => manual ? reasons : ['学生拒收', ...reasons]
 const editChoices = computed(() => field.value === 'returnReason' ? returnReasons(ret?.returnSource === '人工异常')
   : field.value === 'returnDestination' ? destinations : undefined)
@@ -112,7 +114,7 @@ function correct() {
     emit('changed', !receipt.changed ? '内容未变化，未新增留痕。' : props.done ? '说明已追加。' : '更正已保存。'))
 }
 function save() {
-  if (busy.value || blocked || retry.value || conflict.value) return
+  if (busy.value || blocked || retry.value || conflict.value || samePhone.value) return
   clear()
   if (props.mode === 'link') {
     const number = studentNo.value
@@ -169,7 +171,11 @@ function save() {
           <ChoiceField v-if="field === 'locationCode' || editChoices" v-model="value" label="更正后的内容"
             :choices="editChoices" :locations="field === 'locationCode' ? locations : undefined" :error="fields.value" />
           <FormField v-else v-model="value" label="更正后的内容" :error="fields.value" :inputmode="phone ? 'tel' : 'text'" />
-          <p v-if="phone && preview" class="notice" role="status">
+          <p v-if="samePhone" class="notice" role="status">
+            号码未变化，保留当前归属。
+            <button v-if="canLink" class="text-action" type="button" @click="emit('change', 'link')">前往补关联</button>
+          </p>
+          <p v-else-if="phone && preview" class="notice" role="status">
             {{ preview.matched ? '匹配到 ' + preview.maskedName + '（账号ID ' + preview.accountId + '）' : '未匹配到账号，保存后将待关联。' }}
             <span v-if="refused">如归属改变，将终止原拒收并恢复待取件。</span>
           </p>
@@ -182,7 +188,7 @@ function save() {
       <button v-if="mode === 'link' && !retry" class="quiet" type="button" :disabled="busy" @click="emit('change', 'correct')">更正记录</button>
       <button type="button" class="quiet" :disabled="busy" @click="emit('reload')">重新核对</button>
       <button v-if="retry" type="button" class="primary" :disabled="busy" @click="retry()">重试原提交</button>
-      <button v-else-if="!blocked && !conflict" class="primary" :disabled="busy">{{ busy ? '正在办理…' : label }}</button>
+      <button v-else-if="!blocked && !conflict && !samePhone" class="primary" :disabled="busy">{{ busy ? '正在办理…' : label }}</button>
     </div>
   </form>
 </template>

@@ -164,6 +164,14 @@ public class InboundRepository {
                 .orElseThrow(() -> ApiException.missing("退件记录不存在"));
     }
 
+    public boolean hasSuccessor(String inboundId) {
+        return Boolean.TRUE.equals(
+                db.queryForObject(
+                        "SELECT EXISTS(SELECT 1 FROM inbound_record WHERE previous_inbound_id=?)",
+                        Boolean.class,
+                        inboundId));
+    }
+
     public Parcel byTracking(String company, String tracking, boolean open) {
         return db
                 .query(

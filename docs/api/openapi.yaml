@@ -1995,6 +1995,7 @@ components:
           $ref: '#/components/schemas/LocationCode'
         previousInboundNo:
           type: string
+          description: 同一实物包裹上一次已办结的入库编号。可核对同公司同运单号的较早记录，已被后续入库引用的记录不可重复使用。
           pattern: ^RK[0-9]{14}$
         sameParcel:
           type: boolean

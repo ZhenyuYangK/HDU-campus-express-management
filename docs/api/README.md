@@ -168,7 +168,7 @@ Cookie名为`EXPRESS_SESSION`，HttpOnly，默认SameSite=Lax。刷新通过当�
 | 04 | `POST /returns/{returnNo}/corrections` | `correctReturn` | 更正退件字段或追加说明 |
 
 - 写入时每次业务提交由客户端生成submissionId，双击和超时重试沿用同一标识。相同操作、办理人、标识与内容返回首次结果和200，内容或目标变化返回409。X-Request-Id只追踪请求。首次创建返回201，补关联、完成及无变化返回200。发生409后重新查询详情，失败响应data为null。
-- 入库示例为`{"submissionId":"demo1","companyId":"1","trackingNo":"ab-001","receiverName":"示例","receiverPhone":"13800000000","locationCode":"A-1"}`。查重成功返回200，命中未办结项时返回open，直接重复入库返回409。查重确认接受false。重新入库须传previousInboundNo及sameParcel=true，先前记录已办结且确系同一包裹。首次登记省略这两项。
+- 入库示例为`{"submissionId":"demo1","companyId":"1","trackingNo":"ab-001","receiverName":"示例","receiverPhone":"13800000000","locationCode":"A-1"}`。查重成功返回200，命中未办结项时返回open，直接重复入库返回409。查重确认接受false。重新入库须传previousInboundNo及sameParcel=true，先前记录必须是同一实物包裹上一次已办结、未被后续入库引用的记录。查重默认提示最近一笔，若同公司同号曾用于不同包裹，工作人员可按入库编号读取并核对较早的独立记录。保存时复核公司、规范化运单、办结状态和引用情况，冲突返回409。首次登记省略这两项。
 - 查询按到站时间、内部ID倒序。pendingOnly=true只查待取且待关联，改按升序。日期成对输入，UTC+08:00自然日含首尾，按timeField选择到站、开始或完成时间。关键词去首尾空白后最多50个字符，超长返回400。按字面模糊匹配运单、姓名或电话，%和_不作为通配符。清单及管理员详情脱敏。未接入REQ-003时studentHistoryAvailable=false，不将缺失的学生历史当作已核实的空结果。
 - 补关联、更正、开始及完成退件带查询所得version。补关联按8位学号预览并confirmed=true，保存时复核绑定手机号。手机号更正先传receiverPhone预览，再提交expectedAccountId或NONE。未完成更正每次传field、value及reason，已完成只传note和reason及公共提交字段。空串仅允许用于清除非必填原因说明。要更正为其他原因且当前无说明时，先补reasonDetail，再用最新version更正returnReason。无变化不新增留痕。详细白名单及状态见[实施方案](../design/detail/任奕阳_REQ-002/README.md#req-002编码实施方案)。
 - 开始退件必须选择去向。学生拒收入口携带当前申请号，原因省略时默认学生拒收，人工异常必须明确原因且不得选学生拒收。选其他须有说明。继续办理读取原详情，完成须handedOver=true。缺少必要的拒收协作实现时返回500并中止事务。
