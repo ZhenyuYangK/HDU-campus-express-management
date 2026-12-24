@@ -1,12 +1,227 @@
 openapi: 3.0.3
 info:
   title: 校园快递收发系统公共接口契约
-  version: 0.3.0-draft
-  description: REQ-001、REQ-002接口草案，认证采用服务端Session及HttpOnly Cookie。
+  version: 0.4.1-draft
+  description: REQ-001～003接口草案，认证采用服务端Session及HttpOnly Cookie。
 servers:
   - url: http://localhost:8080/api/v1
     description: 本地后端，应用初始化并启动后生效
 paths:
+  /student/pickups:
+    post:
+      tags: [REQ-003]
+      operationId: pickUpByCode
+      summary: 学生直接输入取件码和收件手机号后四位，成功重试按本人提交标识返回首次结果
+      x-functions: [FUNC-003-02]
+      x-roles: [student]
+      security: [{sessionCookie: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [submissionId, pickupCode, phoneSuffix]
+              properties:
+                submissionId: {type: string, format: uuid}
+                pickupCode: {type: string, pattern: '^[a-zA-Z0-9]{6}$', writeOnly: true}
+                phoneSuffix: {type: string, pattern: '^[0-9]{4}$', writeOnly: true}
+      responses:
+        '200':
+          description: 已取件包裹，含首次出库时间
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data: {$ref: '#/components/schemas/StudentParcel'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '500': {$ref: '#/components/responses/InternalError'}
+  /student/parcels:
+    get:
+      tags: [REQ-003]
+      operationId: listStudentParcels
+      summary: 查询本人包裹
+      x-functions: [FUNC-003-01]
+      x-roles: [student]
+      security: [{sessionCookie: []}]
+      parameters:
+        - {in: query, name: status, schema: {$ref: '#/components/schemas/ParcelStatus'}}
+        - {in: query, name: page, schema: {type: integer, minimum: 1, default: 1}}
+        - {in: query, name: size, schema: {type: integer, minimum: 1, maximum: 100, default: 20}}
+      responses:
+        '200':
+          description: 本人包裹摘要，按到站时间及内部ID倒序
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        required: [items, page, size, total]
+                        properties:
+                          items: {type: array, items: {$ref: '#/components/schemas/StudentParcel'}}
+                          page: {type: integer, minimum: 1}
+                          size: {type: integer, minimum: 1, maximum: 100}
+                          total: {type: integer, format: int64, minimum: 0}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '500': {$ref: '#/components/responses/InternalError'}
+  /student/parcels/{inboundNo}:
+    get:
+      tags: [REQ-003]
+      operationId: getStudentParcel
+      summary: 本人包裹详情
+      x-functions: [FUNC-003-01]
+      x-roles: [student]
+      security: [{sessionCookie: []}]
+      parameters:
+        - {in: path, name: inboundNo, required: true, schema: {type: string, pattern: '^RK[0-9]{14}$'}}
+      responses:
+        '200':
+          description: 本人包裹详情
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data: {$ref: '#/components/schemas/StudentParcel'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '500': {$ref: '#/components/responses/InternalError'}
+  /student/parcels/{inboundNo}/pickup:
+    post:
+      tags: [REQ-003]
+      operationId: pickUpParcel
+      summary: 核验并取件
+      x-functions: [FUNC-003-02]
+      x-roles: [student]
+      security: [{sessionCookie: []}]
+      parameters:
+        - {in: path, name: inboundNo, required: true, schema: {type: string, pattern: '^RK[0-9]{14}$'}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [version, pickupCode, phoneSuffix]
+              properties:
+                version: {type: integer, format: int64, minimum: 0}
+                pickupCode: {type: string, pattern: '^[a-zA-Z0-9]{6}$', writeOnly: true}
+                phoneSuffix: {type: string, pattern: '^[0-9]{4}$', writeOnly: true}
+      responses:
+        '200':
+          description: 本人包裹详情
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data: {$ref: '#/components/schemas/StudentParcel'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '500': {$ref: '#/components/responses/InternalError'}
+  /student/parcels/{inboundNo}/refusals:
+    post:
+      tags: [REQ-003]
+      operationId: refuseParcel
+      summary: 提交拒收
+      x-functions: [FUNC-003-03]
+      x-roles: [student]
+      security: [{sessionCookie: []}]
+      parameters:
+        - {in: path, name: inboundNo, required: true, schema: {type: string, pattern: '^RK[0-9]{14}$'}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [version]
+              properties:
+                version: {type: integer, format: int64, minimum: 0}
+                reason: {type: string, nullable: true, maxLength: 100}
+      responses:
+        '200':
+          description: 本人包裹详情
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data: {$ref: '#/components/schemas/StudentParcel'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '500': {$ref: '#/components/responses/InternalError'}
+  /student/parcels/{inboundNo}/refusals/{requestNo}/withdraw:
+    post:
+      tags: [REQ-003]
+      operationId: withdrawRefusal
+      summary: 撤回拒收
+      x-functions: [FUNC-003-04]
+      x-roles: [student]
+      security: [{sessionCookie: []}]
+      parameters:
+        - {in: path, name: inboundNo, required: true, schema: {type: string, pattern: '^RK[0-9]{14}$'}}
+        - {in: path, name: requestNo, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [version]
+              properties:
+                version: {type: integer, format: int64, minimum: 0}
+      responses:
+        '200':
+          description: 本人包裹详情
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data: {$ref: '#/components/schemas/StudentParcel'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '500': {$ref: '#/components/responses/InternalError'}
   /sessions:
     post:
       tags: [REQ-001]
@@ -1464,6 +1679,32 @@ components:
       schema:
         $ref: '#/components/schemas/RequestId'
   schemas:
+    StudentParcel:
+      type: object
+      required: [inboundNo, companyName, trackingNo, status, arrivedAt, version]
+      properties:
+        inboundNo: {type: string}
+        companyName: {type: string}
+        trackingNo: {type: string}
+        status: {$ref: '#/components/schemas/ParcelStatus'}
+        arrivedAt: {type: string, format: date-time}
+        version: {type: integer, format: int64, minimum: 0}
+        maskedName: {type: string}
+        locationCode: {type: string}
+        pickupCode: {type: string, description: 仅待取件详情可见}
+        pickedUpAt: {type: string, format: date-time}
+        requestNo: {type: string}
+        refusalStatus: {$ref: '#/components/schemas/RefusalStatus'}
+        returnNo: {type: string, description: REQ-002退件记录编号}
+        previousRequests:
+          type: array
+          description: 本人历史申请，不含最近一次申请
+          items: {$ref: '#/components/schemas/RefusalInfo'}
+        reason: {type: string}
+        requestedAt: {type: string, format: date-time}
+        withdrawnAt: {type: string, format: date-time}
+        startedAt: {type: string, format: date-time}
+        completedAt: {type: string, format: date-time}
     AccountId:
       type: string
       description: 正整数标识，最大18446744073709551615。

@@ -11,6 +11,7 @@ import LocationsView from '../views/LocationsView.vue'
 import type { Role } from '../types/accounts'
 
 const records = () => import('../views/inbound/RecordsView.vue')
+const parcels = () => import('../views/StudentParcels.vue')
 
 export const home: Record<Role, string> = {
   student: '/student',
@@ -28,6 +29,8 @@ export const router = createRouter({
       children: [
         { path: '', redirect: '/login' },
         { path: 'student', component: HomeView, meta: { role: 'student' } },
+        { path: 'student/parcels', component: parcels, meta: { role: 'student' } },
+        { path: 'student/pickup', component: parcels, props: { pickup: true }, meta: { role: 'student' } },
         { path: 'staff', component: HomeView, meta: { role: 'staff' } },
         { path: 'staff/inbounds', component: () => import('../views/inbound/IntakeView.vue'), meta: { role: 'staff' } },
         { path: 'staff/pending', component: records, props: { page: 'pending' }, meta: { role: 'staff' } },

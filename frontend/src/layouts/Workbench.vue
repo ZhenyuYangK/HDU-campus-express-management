@@ -72,6 +72,10 @@ function logout() {
         </template>
         <template v-else>
           <RouterLink :to="home[account.role]">首页</RouterLink>
+          <template v-if="account.role === 'student'">
+            <RouterLink to="/student/parcels">我的包裹</RouterLink>
+            <RouterLink to="/student/pickup">自助取件</RouterLink>
+          </template>
           <template v-if="account.role === 'staff'">
             <p class="nav-heading">收件与退件</p>
             <RouterLink to="/staff/inbounds">收件入库</RouterLink>

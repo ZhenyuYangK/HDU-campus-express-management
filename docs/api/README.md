@@ -2,7 +2,7 @@
 
 ## 当前范围
 
-本文件与`openapi.yaml`共同定义前后端公共协议，是项目工程约定。REQ-001和REQ-002业务端点已登记为任务分支草案。[项目计划书](../management/plans/project-plan.md)已确认学生、工作人员、管理员三类角色及业务范围，已确认的业务规则见[业务决策记录](../management/decisions.md)及[共享数据定义](../requirements/data-analysis/shared-data-dictionary.md)，具体权限映射、路径和数据字段在需求与设计阶段登记。取件采用学生自助核验、系统确认出库，执行[ADR-005](../management/decisions.md#adr-005跨文档分工统一与自助取件确认)。
+本文件与`openapi.yaml`共同定义前后端公共协议，是项目工程约定。REQ-001～003业务端点已登记为任务分支草案。[项目计划书](../management/plans/project-plan.md)已确认学生、工作人员、管理员三类角色及业务范围，已确认的业务规则见[业务决策记录](../management/decisions.md)及[共享数据定义](../requirements/data-analysis/shared-data-dictionary.md)，具体权限映射、路径和数据字段在需求与设计阶段登记。取件采用学生自助核验、系统确认出库，执行[ADR-005](../management/decisions.md#adr-005跨文档分工统一与自助取件确认)。
 
 OpenAPI是接口结构的唯一维护入口；本文件解释协作规则。两者发生冲突时必须一起修正，不允许前端、后端各维护一套不同定义。
 
@@ -16,7 +16,7 @@ REQ-003由张海睿负责，后续接口设计沿用以下已确认规则：
 - 系统结合上述信息和当前业务条件核验，通过后确认取件并出库；核验失败不完成出库，学生不能绕过核验直接标记已取件，工作人员不执行取件核验或确认。
 - 已取件包裹不能重复取件；提交拒收后暂停取件。工作人员尚未开始退件时，学生可撤回拒收，恢复待取后才允许重新取件；退件开始后不能自行撤回，已完成退件不能恢复取件。
 
-张海睿与收件、退件负责人任奕阳共同核对这些条件。具体路径、业务Schema字段名、操作权限绑定和业务错误码仍按接口登记流程评审后补充。
+张海睿与收件、退件负责人任奕阳共同核对这些条件。具体路径、字段、权限和错误约定见下方REQ-003草案，尚待联合评审。
 
 ## 传输与命名
 
@@ -109,6 +109,7 @@ GET读取资源，POST创建资源或执行已确认的业务动作，PUT完整�
 | --- | --- | --- | --- | --- | --- | --- |
 | REQ-001 | 见下方REQ-001接口草案 | 按操作登记 | 杨振煜 | 杨振煜 | 张海睿统筹 | 草案 |
 | REQ-002 | 见下方REQ-002接口草案 | 工作人员办理，管理员只读 | 任奕阳 | 任奕阳 | 张海睿统筹 | 草案 |
+| REQ-003 | 见下方REQ-003接口草案 | 学生本人 | 张海睿 | 张海睿 | 张海睿统筹 | 草案 |
 
 模块负责人已在[团队分工表](../management/team.md)确认：REQ-001杨振煜、REQ-002任奕阳、REQ-003张海睿、REQ-004沈翔宇、REQ-005戴靖桓。每人承担本模块的前后端实现与模块测试，张海睿负责系统测试统筹。表中“待登记”仅表示具体端点尚未登记，不表示模块无人负责。
 
@@ -172,3 +173,20 @@ Cookie名为`EXPRESS_SESSION`，HttpOnly，默认SameSite=Lax。刷新通过当�
 - 补关联、更正、开始及完成退件带查询所得version。补关联按8位学号预览并confirmed=true，保存时复核绑定手机号。手机号更正先传receiverPhone预览，再提交expectedAccountId或NONE。未完成更正每次传field、value及reason，已完成只传note和reason及公共提交字段。空串仅允许用于清除非必填原因说明。要更正为其他原因且当前无说明时，先补reasonDetail，再用最新version更正returnReason。无变化不新增留痕。详细白名单及状态见[实施方案](../design/detail/任奕阳_REQ-002/README.md#req-002编码实施方案)。
 - 开始退件必须选择去向。学生拒收入口携带当前申请号，原因省略时默认学生拒收，人工异常必须明确原因且不得选学生拒收。选其他须有说明。继续办理读取原详情，完成须handedOver=true。缺少必要的拒收协作实现时返回500并中止事务。
 - 必填字段缺失、null、空白或非法格式返回400，非必填项未提供时省略。未登录401，越权403，目标缺失404，业务冲突409，内部异常500。验收对应详细设计T01～T22，重点检查同号并发、归属变更、退件撤回竞争和角色脱敏。
+
+## REQ-003学生包裹接口（0.4.1-draft，待联合评审）
+
+2026-12-24按授权先在任务分支实现。张海睿主责，合并前由前后端、测试及REQ-002、005使用方复核。路径相对/api/v1，仅允许已改密学生访问本人包裹。
+
+| 功能 | 方法与路径 | operationId | 用途 |
+| --- | --- | --- | --- |
+| FUNC-003-01 | GET /student/parcels | listStudentParcels | 查询本人包裹 |
+| FUNC-003-01 | GET /student/parcels/{inboundNo} | getStudentParcel | 本人包裹详情 |
+| FUNC-003-02 | POST /student/parcels/{inboundNo}/pickup | pickUpParcel | 核验并取件 |
+| FUNC-003-02 | POST /student/pickups | pickUpByCode | 侧栏及列表直接核验取件 |
+| FUNC-003-03 | POST /student/parcels/{inboundNo}/refusals | refuseParcel | 提交拒收 |
+| FUNC-003-04 | POST /student/parcels/{inboundNo}/refusals/{requestNo}/withdraw | withdrawRefusal | 撤回拒收 |
+
+按[详细设计](../design/detail/张海睿_REQ-003/README.md)执行。成功200，参数或凭证不符400，未登录401，无权限403，不可见记录404，版本、状态冲突或暂停409，内部异常500。复用公共错误码。冲突后回读详情。取件码仅待取详情返回，任何响应均不含收件手机号或后四位。
+
+UI-003-01～05直接核验时提交submissionId（每次办理生成UUID，结果未知时沿用原值）、pickupCode和phoneSuffix。成功重试只读取同一学生的原记录。详情入口继续绑定入库编号和版本。两个入口共用DATA-003-04、07～09的核验规则与账号限次。UI-003-06～10的previousRequests为本人历史拒收，returnNo取自DATA-002-02，人工退件也显示。未改动REQ-001、002接口。
