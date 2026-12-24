@@ -73,6 +73,11 @@
   .parcel-filters .field input[type="date"] { font-size: 14px; padding-inline: 5px; }
 }
 @media print {
+  /* Browser shortcuts must not bypass the live check in the print action. */
+  .pickup-label:not(.print-verified) { display: none; }
+  .parcel-success:has(.pickup-label:not(.print-verified))::after {
+    content: '请返回入库成功页，点击“打印标签”核对最新信息。';
+  }
   body:has(.pickup-label) :is(.sidebar, .account-bar, .skip-link, .page-heading, .parcel-success > div, .parcel-list, dialog) { display: none; }
   body:has(.pickup-label) :is(.workbench, .work-content, .parcel-success) { display: block; padding: 0; border: none; }
   .pickup-label { background: none; color: var(--ink); border: 1px solid currentColor; break-inside: avoid; }

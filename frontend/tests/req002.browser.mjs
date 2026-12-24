@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { verifyIntake } from './req002.intake.mjs'
 import { mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { chromium, request } from 'playwright-core'
@@ -89,7 +90,8 @@ try {
   await row.waitFor()
   await page.emulateMedia({ media: 'print' })
   assert.equal(await page.locator('aside').isVisible(), false)
-  assert.equal(await page.locator('.pickup-label').isVisible(), true)
+  // Ctrl+P must never show a previously verified code without a new print action.
+  assert.equal(await page.locator('.pickup-label').isVisible(), false)
   await page.emulateMedia({ media: 'screen' })
   await btn('继续入库').click()
   assert.equal(await label('存放位置').inputValue(), 'L-6')
@@ -119,6 +121,14 @@ try {
   await btn('核对账号').click()
   await dialog.getByText('未找到学生').waitFor()
   await create(student, mobile, 'student')
+  await btn('更正记录', dialog).click()
+  await label('更正字段').selectOption('receiverPhone')
+  await label('更正后的内容').fill(mobile)
+  await dialog.getByText(/号码未变化/).waitFor()
+  assert.equal(await btn('预览归属').count(), 0)
+  assert.equal(await btn('保存更正').count(), 0)
+  await btn('前往补关联').click()
+  await label('学生学号').fill(student)
   await btn('核对账号').click()
   await btn('确认补关联').click()
   await dialog.getByText('补关联成功。').waitFor()
@@ -135,6 +145,10 @@ try {
   await dialog.getByText('L-6 → B-3').waitFor()
   await btn('记录更正', dialog).click()
   await label('更正字段').selectOption('receiverPhone')
+  await label('更正后的内容').fill(mobile)
+  await dialog.getByText(/号码未变化/).waitFor()
+  assert.equal(await btn('前往补关联').count(), 0)
+  assert.equal(await btn('预览归属').count(), 0)
   await label('更正后的内容').fill('13912345' + suffix)
   await btn('预览归属').click()
   await dialog.getByText(/未匹配到账号/).waitFor()
@@ -315,6 +329,7 @@ try {
     await btn('查询').click()
     await page.getByText('共21条 · 第1页').waitFor()
     console.log('真实中文检索、跨页返回、公司引用保护、双工作人员并发更正通过')
+    await verifyIntake({ page, peer, fixture, suffix, api, mobile, btn, label, link, dialog })
   } finally {
     await peer.dispose()
   }
