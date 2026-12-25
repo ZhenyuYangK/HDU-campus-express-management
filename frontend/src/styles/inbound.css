@@ -35,8 +35,8 @@
 .parcel-list .pagination { padding: 12px 20px; margin: 0; }
 .pagination span { margin-right: auto; }
 .status-pill { white-space: nowrap; display: inline-block; padding: 3px 10px; border-radius: 24px; font-size: 14px; color: var(--focus); background: var(--mint); }
-.status-pill.RETURNING, .status-pill.REFUSED_PENDING_RETURN { background: var(--sand); color: var(--ink); }
-.status-pill.PICKED_UP, .status-pill.RETURNED { background: var(--paper); color: var(--ink); }
+.status-pill.RETURNING, .status-pill.REFUSED_PENDING_RETURN, .status-pill.ACCEPTED { background: var(--sand); color: var(--ink); }
+.status-pill.PICKED_UP, .status-pill.RETURNED, .status-pill.DISPATCHED, .status-pill.CANCELLED { background: var(--paper); color: var(--ink); }
 .parcel-success { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: center; }
 .parcel-success .actions { justify-content: flex-start; }
 .pickup-label { background: var(--mint); border-radius: var(--radius); padding: 20px; text-align: center; }

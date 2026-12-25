@@ -53,6 +53,7 @@
 
 | 日期 | 关联任务 | 关键进展 |
 | --- | --- | --- |
+| 2026-12-24 | TASK-003、007、010～014 | 完成REQ-004寄件与取消模块前后端、V6迁移（`shipment_no_seq`、`shipment_application`、`shipment_correction`、`shipment_correction_item`）、8项接口草案（`0.5.0-draft`）、`OutboundCompanySource`与`ShipmentStatistics`实现，并同步更新`Req001MySqlTest`以接入真实寄件引用检查。[验证记录](../testing/reports/req-004.md)显示：本机MySQL8.0.37（3307）上V1～V6迁移成功，REQ-004的6组及REQ-003的9组后端集成测试通过，OpenAPI（42个`operationId`、528处引用）与前端`vue-tsc`/Vite构建通过，本机启动后端（8080）与前端（5173）后三角色Edge联调脚本通过。待办：Docker/MySQL8.4环境下复跑REQ-001～004全量回归，接口与V6迁移待联合评审，REQ-005统计联调待推进。 |
 | 2026-12-24 | TASK-003、007、010～014 | REQ-003合入main的d437d95，保留双方进度和REQ-002历史记录核对、打印复核等修复。[同步后回归](../testing/reports/req-003.md)中三个模块共32组后端测试、Node22构建和三套Edge脚本通过。接口及迁移仍待联合评审。 |
 | 2026-12-24 | TASK-004、009、012 | REQ-003分支本机启动复核，使用独立MySQL8.0.44测试库（34303）、Java21后端（18080）和Node24前端（15173）。V1～V5成功，前端首页HTTP 200，Actuator为UP，学生登录及本人包裹查询均返回200。未执行Compose启动，默认3306端口已占用。 |
 | 2026-12-24 | TASK-003、007、010～014 | REQ-003任务分支接入本人查询、自助取件、拒收与撤回。复审补齐直接核验、成功重试、历史申请和退件编号。[复测记录](../testing/reports/req-003.md)显示MySQL8.4.13上REQ-001～003共31组通过，Node22构建及Edge学生、工作人员双会话联调通过。6个接口和V4、V5迁移待联合评审。 |

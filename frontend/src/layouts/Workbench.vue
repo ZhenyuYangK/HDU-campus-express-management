@@ -69,12 +69,17 @@ function logout() {
           <RouterLink to="/admin/reference/locations">存放位置</RouterLink>
           <p class="nav-heading">收件与退件</p>
           <RouterLink to="/admin/inbounds">记录查询（只读）</RouterLink>
+          <p class="nav-heading">寄件与取消</p>
+          <RouterLink to="/admin/shipments">寄件查询（只读）</RouterLink>
         </template>
         <template v-else>
           <RouterLink :to="home[account.role]">首页</RouterLink>
           <template v-if="account.role === 'student'">
             <RouterLink to="/student/parcels">我的包裹</RouterLink>
             <RouterLink to="/student/pickup">自助取件</RouterLink>
+            <p class="nav-heading">寄件服务</p>
+            <RouterLink to="/student/shipments/new">寄件申请</RouterLink>
+            <RouterLink to="/student/shipments">我的寄件</RouterLink>
           </template>
           <template v-if="account.role === 'staff'">
             <p class="nav-heading">收件与退件</p>
@@ -83,6 +88,8 @@ function logout() {
             <RouterLink to="/staff/returns">退件办理</RouterLink>
             <RouterLink to="/staff/corrections">记录更正</RouterLink>
             <RouterLink to="/staff/records">记录查询</RouterLink>
+            <p class="nav-heading">寄件与取消</p>
+            <RouterLink to="/staff/shipments">寄件办理</RouterLink>
           </template>
         </template>
         <p class="nav-heading">账号安全</p>

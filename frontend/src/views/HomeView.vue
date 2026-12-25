@@ -8,12 +8,15 @@ import { account } from '../stores/session'
     <nav v-if="account.role === 'student'" class="staff-shortcuts" aria-label="快捷办理">
       <RouterLink to="/student/parcels">我的包裹</RouterLink>
       <RouterLink to="/student/pickup">自助取件 →</RouterLink>
+      <RouterLink to="/student/shipments/new">寄件申请</RouterLink>
+      <RouterLink to="/student/shipments">我的寄件</RouterLink>
     </nav>
     <nav v-else class="staff-shortcuts" aria-label="快捷办理">
       <RouterLink to="/staff/inbounds">登记新包裹 →</RouterLink>
       <RouterLink to="/staff/pending">处理待关联包裹</RouterLink>
       <RouterLink to="/staff/returns">办理退件</RouterLink>
       <RouterLink to="/staff/records">查找收件与退件记录</RouterLink>
+      <RouterLink to="/staff/shipments">寄件办理</RouterLink>
     </nav>
   </section>
 </template>

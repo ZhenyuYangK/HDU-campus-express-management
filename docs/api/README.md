@@ -2,7 +2,7 @@
 
 ## 当前范围
 
-本文件与`openapi.yaml`共同定义前后端公共协议，是项目工程约定。REQ-001～003业务端点已登记为任务分支草案。[项目计划书](../management/plans/project-plan.md)已确认学生、工作人员、管理员三类角色及业务范围，已确认的业务规则见[业务决策记录](../management/decisions.md)及[共享数据定义](../requirements/data-analysis/shared-data-dictionary.md)，具体权限映射、路径和数据字段在需求与设计阶段登记。取件采用学生自助核验、系统确认出库，执行[ADR-005](../management/decisions.md#adr-005跨文档分工统一与自助取件确认)。
+本文件与`openapi.yaml`共同定义前后端公共协议，是项目工程约定。REQ-001～004业务端点已登记为任务分支草案。[项目计划书](../management/plans/project-plan.md)已确认学生、工作人员、管理员三类角色及业务范围，已确认的业务规则见[业务决策记录](../management/decisions.md)及[共享数据定义](../requirements/data-analysis/shared-data-dictionary.md)，具体权限映射、路径和数据字段在需求与设计阶段登记。取件采用学生自助核验、系统确认出库，执行[ADR-005](../management/decisions.md#adr-005跨文档分工统一与自助取件确认)。
 
 OpenAPI是接口结构的唯一维护入口；本文件解释协作规则。两者发生冲突时必须一起修正，不允许前端、后端各维护一套不同定义。
 
@@ -110,6 +110,7 @@ GET读取资源，POST创建资源或执行已确认的业务动作，PUT完整�
 | REQ-001 | 见下方REQ-001接口草案 | 按操作登记 | 杨振煜 | 杨振煜 | 张海睿统筹 | 草案 |
 | REQ-002 | 见下方REQ-002接口草案 | 工作人员办理，管理员只读 | 任奕阳 | 任奕阳 | 张海睿统筹 | 草案 |
 | REQ-003 | 见下方REQ-003接口草案 | 学生本人 | 张海睿 | 张海睿 | 张海睿统筹 | 草案 |
+| REQ-004 | 见下方REQ-004接口草案 | 按操作登记（学生/工作人员/管理员只读） | 沈翔宇 | 沈翔宇 | 张海睿统筹 | 草案 |
 
 模块负责人已在[团队分工表](../management/team.md)确认：REQ-001杨振煜、REQ-002任奕阳、REQ-003张海睿、REQ-004沈翔宇、REQ-005戴靖桓。每人承担本模块的前后端实现与模块测试，张海睿负责系统测试统筹。表中“待登记”仅表示具体端点尚未登记，不表示模块无人负责。
 
@@ -190,3 +191,23 @@ Cookie名为`EXPRESS_SESSION`，HttpOnly，默认SameSite=Lax。刷新通过当�
 按[详细设计](../design/detail/张海睿_REQ-003/README.md)执行。成功200，参数或凭证不符400，未登录401，无权限403，不可见记录404，版本、状态冲突或暂停409，内部异常500。复用公共错误码。冲突后回读详情。取件码仅待取详情返回，任何响应均不含收件手机号或后四位。
 
 UI-003-01～05直接核验时提交submissionId（每次办理生成UUID，结果未知时沿用原值）、pickupCode和phoneSuffix。成功重试只读取同一学生的原记录。详情入口继续绑定入库编号和版本。两个入口共用DATA-003-04、07～09的核验规则与账号限次。UI-003-06～10的previousRequests为本人历史拒收，returnNo取自DATA-002-02，人工退件也显示。未改动REQ-001、002接口。
+
+## REQ-004寄件与取消接口草案（0.5.0-draft，待联合评审）
+
+2026-12-24按授权实现，沈翔宇主责，合并前由前后端、测试及REQ-001、005使用方复核。路径相对`/api/v1`，所有接口均须已改密有效会话。
+
+| 功能 | 方法与路径 | operationId | 权限 | 用途 |
+| --- | --- | --- | --- | --- |
+| FUNC-004-04 | `GET /shipments/options` | `shipmentOptions` | 工作人员 | 获取当前快递公司清单 |
+| FUNC-004-01 | `POST /shipments` | `submitShipment` | 学生 | 提交寄件申请，首次创建返回201，同`submitToken`重试返回200 |
+| FUNC-004-02 | `GET /shipments` | `listShipments` | 学生、工作人员、管理员 | 多角色分页查询寄件清单（按提交时间倒序、编号升序） |
+| FUNC-004-02 | `GET /shipments/{applicationNo}` | `getShipment` | 学生、工作人员、管理员 | 多角色查询寄件详情及按角色过滤的更正留痕 |
+| FUNC-004-03 | `POST /shipments/{applicationNo}/acceptance` | `acceptShipment` | 工作人员 | 核对并受理待受理申请 |
+| FUNC-004-04 | `POST /shipments/{applicationNo}/dispatch` | `dispatchShipment` | 工作人员 | 选择公司并登记规范化运单号确认实际寄出 |
+| FUNC-004-05 | `POST /shipments/{applicationNo}/cancellation` | `cancelShipment` | 学生、工作人员 | 分阶段取消（待受理学生自主取消免填原因；已受理工作人员必填原因） |
+| FUNC-004-06 | `POST /shipments/{applicationNo}/corrections` | `correctShipment` | 工作人员 | 未完成记录字段更正（`FIELD_EDIT`）或已完成记录追加说明（`APPEND_NOTE`） |
+
+- 申请编号由服务端按UTC+08:00业务日原子生成`JJ`+8位日期+6位当日流水，共16字符。一次填表复用同一`submitToken`（1～64位半角字母、数字、下划线或短横线），双击或超时重试返回原申请与200，主动新建换新标识。
+- 列表查询支持单选`shipmentStatus`、成对`submittedFrom`/`submittedTo`（UTC+08:00自然日含首尾）、`keyword`（去空白≤50字符，匹配申请编号或运单号）、`page`（默认1）与`size`（默认20，1～100）。
+- 学生仅可查本人申请，访问他人详情返回403且不泄露任何字段。工作人员与管理员列表脱敏联系人姓名与手机号且不返回收件详细地址；管理员详情继续脱敏且不返回详细地址与敏感字段更正原值；学生本人详情返回六项完整资料，但隐藏敏感字段更正原值；工作人员办理详情返回完整六项与历次字段新旧值对照。
+- 受理、寄出、取消、更正均在事务内行锁核对当前状态，互斥并发仅先提交者生效，后到者返回409并由前端刷新最新详情；同受理人、同公司同运单号寄出或同方式取消的重复请求返回原结果。快递公司引用通过`CompanyReferenceSource(OUTBOUND)`和`fk_shipment_company`保护。

@@ -1,12 +1,282 @@
 openapi: 3.0.3
 info:
   title: 校园快递收发系统公共接口契约
-  version: 0.4.1-draft
-  description: REQ-001～003接口草案，认证采用服务端Session及HttpOnly Cookie。
+  version: 0.5.0-draft
+  description: REQ-001～004接口草案，认证采用服务端Session及HttpOnly Cookie。
 servers:
   - url: http://localhost:8080/api/v1
     description: 本地后端，应用初始化并启动后生效
 paths:
+  /shipments/options:
+    get:
+      tags: [REQ-004]
+      operationId: shipmentOptions
+      summary: 获取工作人员寄出登记可用的当前快递公司清单
+      x-functions: [FUNC-004-04]
+      x-roles: [staff]
+      security: [{sessionCookie: []}]
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+      responses:
+        '200':
+          description: 当前快递公司清单
+          headers:
+            X-Request-Id: {$ref: '#/components/headers/RequestId'}
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data: {$ref: '#/components/schemas/ShipmentOptions'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '500': {$ref: '#/components/responses/InternalError'}
+  /shipments:
+    get:
+      tags: [REQ-004]
+      operationId: listShipments
+      summary: 多角色分页查询寄件申请清单（学生仅本人，工作人员和管理员全站且脱敏）
+      x-functions: [FUNC-004-02]
+      x-roles: [student, staff, admin]
+      security: [{sessionCookie: []}]
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+        - {in: query, name: shipmentStatus, schema: {$ref: '#/components/schemas/ShipmentStatus'}}
+        - {in: query, name: submittedFrom, schema: {type: string, format: date}}
+        - {in: query, name: submittedTo, schema: {type: string, format: date}}
+        - {in: query, name: keyword, schema: {type: string, maxLength: 50}}
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: 分页寄件申请清单，按提交时间倒序、申请编号升序排列
+          headers:
+            X-Request-Id: {$ref: '#/components/headers/RequestId'}
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data: {$ref: '#/components/schemas/ShipmentPage'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '500': {$ref: '#/components/responses/InternalError'}
+    post:
+      tags: [REQ-004]
+      operationId: submitShipment
+      summary: 学生提交寄件申请；首次创建返回201，同submitToken重试返回200与原申请
+      x-functions: [FUNC-004-01]
+      x-roles: [student]
+      security: [{sessionCookie: []}]
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ShipmentSubmitInput'}
+      responses:
+        '200':
+          description: 幂等命中，返回原寄件申请详情
+          headers:
+            X-Request-Id: {$ref: '#/components/headers/RequestId'}
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data: {$ref: '#/components/schemas/ShipmentDetail'}
+        '201':
+          description: 首次创建寄件申请成功
+          headers:
+            X-Request-Id: {$ref: '#/components/headers/RequestId'}
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data: {$ref: '#/components/schemas/ShipmentDetail'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '500': {$ref: '#/components/responses/InternalError'}
+  /shipments/{applicationNo}:
+    get:
+      tags: [REQ-004]
+      operationId: getShipment
+      summary: 按角色读取寄件申请详情、已发生事件及更正留痕
+      x-functions: [FUNC-004-02]
+      x-roles: [student, staff, admin]
+      security: [{sessionCookie: []}]
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+        - {in: path, name: applicationNo, required: true, schema: {$ref: '#/components/schemas/ShipmentApplicationNo'}}
+      responses:
+        '200':
+          description: 寄件申请详情
+          headers:
+            X-Request-Id: {$ref: '#/components/headers/RequestId'}
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data: {$ref: '#/components/schemas/ShipmentDetail'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '500': {$ref: '#/components/responses/InternalError'}
+  /shipments/{applicationNo}/acceptance:
+    post:
+      tags: [REQ-004]
+      operationId: acceptShipment
+      summary: 工作人员核对实物包裹后受理待受理申请
+      x-functions: [FUNC-004-03]
+      x-roles: [staff]
+      security: [{sessionCookie: []}]
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+        - {in: path, name: applicationNo, required: true, schema: {$ref: '#/components/schemas/ShipmentApplicationNo'}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ShipmentAcceptInput'}
+      responses:
+        '200':
+          description: 受理成功或同受理人重试返回原受理结果
+          headers:
+            X-Request-Id: {$ref: '#/components/headers/RequestId'}
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data: {$ref: '#/components/schemas/ShipmentDetail'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '500': {$ref: '#/components/responses/InternalError'}
+  /shipments/{applicationNo}/dispatch:
+    post:
+      tags: [REQ-004]
+      operationId: dispatchShipment
+      summary: 工作人员登记已受理寄件实际寄出
+      x-functions: [FUNC-004-04]
+      x-roles: [staff]
+      security: [{sessionCookie: []}]
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+        - {in: path, name: applicationNo, required: true, schema: {$ref: '#/components/schemas/ShipmentApplicationNo'}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ShipmentDispatchInput'}
+      responses:
+        '200':
+          description: 寄出登记成功或同公司同运单号重试返回原寄出结果
+          headers:
+            X-Request-Id: {$ref: '#/components/headers/RequestId'}
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data: {$ref: '#/components/schemas/ShipmentDetail'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '500': {$ref: '#/components/responses/InternalError'}
+  /shipments/{applicationNo}/cancellation:
+    post:
+      tags: [REQ-004]
+      operationId: cancelShipment
+      summary: 分阶段取消寄件（待受理学生本人自主取消，已受理工作人员必填原因取消）
+      x-functions: [FUNC-004-05]
+      x-roles: [student, staff]
+      security: [{sessionCookie: []}]
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+        - {in: path, name: applicationNo, required: true, schema: {$ref: '#/components/schemas/ShipmentApplicationNo'}}
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ShipmentCancelInput'}
+      responses:
+        '200':
+          description: 取消成功或同方式重试返回原取消结果
+          headers:
+            X-Request-Id: {$ref: '#/components/headers/RequestId'}
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data: {$ref: '#/components/schemas/ShipmentDetail'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '500': {$ref: '#/components/responses/InternalError'}
+  /shipments/{applicationNo}/corrections:
+    post:
+      tags: [REQ-004]
+      operationId: correctShipment
+      summary: 工作人员对未完成申请字段更正或对已完成申请追加说明
+      x-functions: [FUNC-004-06]
+      x-roles: [staff]
+      security: [{sessionCookie: []}]
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+        - {in: path, name: applicationNo, required: true, schema: {$ref: '#/components/schemas/ShipmentApplicationNo'}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ShipmentCorrectionInput'}
+      responses:
+        '201':
+          description: 更正或追加说明成功，返回最新寄件详情及更正留痕
+          headers:
+            X-Request-Id: {$ref: '#/components/headers/RequestId'}
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data: {$ref: '#/components/schemas/ShipmentDetail'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '500': {$ref: '#/components/responses/InternalError'}
   /student/pickups:
     post:
       tags: [REQ-003]
@@ -2423,6 +2693,154 @@ components:
           format: date-time
         studentHistoryAvailable:
           type: boolean
+    ShipmentApplicationNo:
+      type: string
+      pattern: '^JJ[0-9]{14}$'
+      example: 'JJ20261224000001'
+    ShipmentCorrectionType:
+      type: string
+      enum: [FIELD_EDIT, APPEND_NOTE]
+    ShipmentEditableField:
+      type: string
+      enum: [sender_name, sender_phone, recipient_name, recipient_phone, recipient_address, item_description]
+    ShipmentOptions:
+      type: object
+      additionalProperties: false
+      required: [companies]
+      properties:
+        companies:
+          type: array
+          items: {$ref: '#/components/schemas/Company'}
+    ShipmentSubmitInput:
+      type: object
+      additionalProperties: false
+      required: [submitToken, senderName, senderPhone, recipientName, recipientPhone, recipientAddress, itemDescription]
+      properties:
+        submitToken: {type: string, pattern: '^[A-Za-z0-9_-]{1,64}$'}
+        senderName: {$ref: '#/components/schemas/AccountName'}
+        senderPhone: {$ref: '#/components/schemas/Phone'}
+        recipientName: {$ref: '#/components/schemas/AccountName'}
+        recipientPhone: {$ref: '#/components/schemas/Phone'}
+        recipientAddress: {type: string, minLength: 1, maxLength: 200}
+        itemDescription: {type: string, minLength: 1, maxLength: 200}
+    ShipmentAcceptInput:
+      type: object
+      additionalProperties: false
+      required: [verified]
+      properties:
+        verified: {type: boolean, enum: [true]}
+    ShipmentDispatchInput:
+      type: object
+      additionalProperties: false
+      required: [companyId, trackingNo, verified]
+      properties:
+        companyId: {$ref: '#/components/schemas/AccountId'}
+        trackingNo: {type: string, description: 去首尾空白、转大写并保留前导零，规范化后为1～30位半角字母、数字或短横线}
+        verified: {type: boolean, enum: [true]}
+    ShipmentCancelInput:
+      type: object
+      additionalProperties: false
+      properties:
+        cancelReason: {type: string, nullable: true, maxLength: 200}
+    ShipmentCorrectionInput:
+      type: object
+      additionalProperties: false
+      required: [correctionType, correctionReason]
+      properties:
+        correctionType: {$ref: '#/components/schemas/ShipmentCorrectionType'}
+        correctionReason: {type: string, minLength: 1, maxLength: 200}
+        correctionNote: {type: string, nullable: true, maxLength: 500}
+        senderName: {type: string, nullable: true}
+        senderPhone: {type: string, nullable: true}
+        recipientName: {type: string, nullable: true}
+        recipientPhone: {type: string, nullable: true}
+        recipientAddress: {type: string, nullable: true}
+        itemDescription: {type: string, nullable: true}
+    ShipmentCorrectionItem:
+      type: object
+      additionalProperties: false
+      required: [fieldCode, oldValue, newValue]
+      properties:
+        fieldCode: {$ref: '#/components/schemas/ShipmentEditableField'}
+        oldValue: {type: string}
+        newValue: {type: string}
+    ShipmentCorrectionRecord:
+      type: object
+      additionalProperties: false
+      required: [correctionId, correctionType, statusAtCorrection, correctionReason, correctedBy, correctedAt]
+      properties:
+        correctionId: {$ref: '#/components/schemas/AccountId'}
+        correctionType: {$ref: '#/components/schemas/ShipmentCorrectionType'}
+        statusAtCorrection: {$ref: '#/components/schemas/ShipmentStatus'}
+        correctionReason: {type: string}
+        correctionNote: {type: string, nullable: true}
+        correctedBy: {type: string}
+        correctedAt: {type: string, format: date-time}
+        items:
+          type: array
+          nullable: true
+          description: 仅工作人员办理详情返回敏感字段新旧值对照
+          items: {$ref: '#/components/schemas/ShipmentCorrectionItem'}
+    ShipmentSummary:
+      type: object
+      additionalProperties: false
+      required: [applicationNo, applicantAccountNo, shipmentStatus, senderName, senderPhone, recipientName, recipientPhone, itemDescription, submittedAt]
+      properties:
+        applicationNo: {$ref: '#/components/schemas/ShipmentApplicationNo'}
+        applicantAccountNo: {$ref: '#/components/schemas/AccountNo'}
+        shipmentStatus: {$ref: '#/components/schemas/ShipmentStatus'}
+        senderName: {type: string}
+        senderPhone: {type: string}
+        recipientName: {type: string}
+        recipientPhone: {type: string}
+        itemDescription: {type: string}
+        submittedAt: {type: string, format: date-time}
+        companyId: {$ref: '#/components/schemas/AccountId', nullable: true}
+        companyName: {type: string, nullable: true}
+        trackingNo: {type: string, nullable: true}
+        dispatchedAt: {type: string, format: date-time, nullable: true}
+        cancelMethod: {$ref: '#/components/schemas/CancellationMethod', nullable: true}
+        cancelledAt: {type: string, format: date-time, nullable: true}
+    ShipmentDetail:
+      type: object
+      additionalProperties: false
+      required: [applicationNo, applicantAccountNo, shipmentStatus, senderName, senderPhone, recipientName, recipientPhone, itemDescription, submittedAt, corrections]
+      properties:
+        applicationNo: {$ref: '#/components/schemas/ShipmentApplicationNo'}
+        applicantAccountNo: {$ref: '#/components/schemas/AccountNo'}
+        shipmentStatus: {$ref: '#/components/schemas/ShipmentStatus'}
+        senderName: {type: string}
+        senderPhone: {type: string}
+        recipientName: {type: string}
+        recipientPhone: {type: string}
+        recipientAddress: {type: string, nullable: true, description: 仅学生本人及工作人员详情返回；管理员只读详情为null}
+        itemDescription: {type: string}
+        submittedAt: {type: string, format: date-time}
+        acceptedBy: {type: string, nullable: true}
+        acceptedAt: {type: string, format: date-time, nullable: true}
+        companyId: {$ref: '#/components/schemas/AccountId', nullable: true}
+        companyName: {type: string, nullable: true}
+        trackingNo: {type: string, nullable: true}
+        dispatchedBy: {type: string, nullable: true}
+        dispatchedAt: {type: string, format: date-time, nullable: true}
+        cancelMethod: {$ref: '#/components/schemas/CancellationMethod', nullable: true}
+        cancelledBy: {type: string, nullable: true}
+        cancelledAt: {type: string, format: date-time, nullable: true}
+        cancelReason: {type: string, nullable: true}
+        corrections:
+          type: array
+          items: {$ref: '#/components/schemas/ShipmentCorrectionRecord'}
+    ShipmentPage:
+      type: object
+      additionalProperties: false
+      required: [items, page, size, total]
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/ShipmentSummary'}
+        page: {type: integer, minimum: 1}
+        size: {type: integer, minimum: 1, maximum: 100}
+        total: {type: integer, format: int64, minimum: 0}
   responses:
     BadRequest:
       description: 参数格式或字段校验失败，code为INVALID_ARGUMENT。

@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.config.BeanPostProcessor;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.web.server.LocalServerPort;
@@ -70,15 +71,6 @@ class Req001MySqlTest {
     @BeforeAll
     void prepare() throws Exception {
         assertThat(jdbc.queryForObject("SELECT VERSION()", String.class)).startsWith("8.4.");
-        for (String table : List.of("test_outbound_company")) {
-            jdbc.execute("""
-                    CREATE TABLE %s (
-                      id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-                      company_id BIGINT UNSIGNED NOT NULL,
-                      FOREIGN KEY (company_id) REFERENCES courier_company(company_id) ON DELETE RESTRICT
-                    ) ENGINE=InnoDB
-                    """.formatted(table));
-        }
         var initial = admin.login("admin001", "FixtureAdmin1", 200);
         assertThat(initial.path("mustChangePassword").asBoolean()).isTrue();
         assertThat(initial.path("role").asText()).isEqualTo("admin");
@@ -282,7 +274,17 @@ class Req001MySqlTest {
         }
         String token = admin.send("POST", precheck(longId), null, 200).path("confirmation").asText();
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM courier_company WHERE company_id=?", Integer.class, longId)).isEqualTo(1);
-        jdbc.update("INSERT INTO test_outbound_company(company_id) VALUES (?)", longId);
+        create("00120093", "历史寄件学生", "13800000193", "student");
+        jdbc.update("""
+                INSERT INTO shipment_application(application_no,submit_token,applicant_account_id,shipment_status,
+                    sender_name,sender_phone,recipient_name,recipient_phone,recipient_address,item_description,
+                    submitted_at,accepted_by_account_id,accepted_at,company_id,tracking_no,dispatched_by_account_id,dispatched_at)
+                SELECT 'JJ20261224000001','req001-tok-1',stu.account_id,'DISPATCHED',
+                    '寄件样例','13800000193','收件样例','13900000193','杭州市钱塘区样例路1号','测试书本',
+                    NOW(),stf.account_id,NOW(),?,'SHIP-01',stf.account_id,NOW()
+                FROM account stu JOIN account stf ON stf.account_no='staff093'
+                WHERE stu.account_no='00120093'
+                """, longId);
         assertThat(admin.full("DELETE", "/courier-companies/" + longId, null, 409, token).path("message").asText()).contains("寄件");
         assertThatThrownBy(() -> jdbc.update("DELETE FROM courier_company WHERE company_id=?", longId))
                 .isInstanceOf(org.springframework.dao.DataIntegrityViolationException.class);
@@ -294,7 +296,16 @@ class Req001MySqlTest {
         admin.full("DELETE", unusedPath, null, 200, confirmation);
         admin.full("DELETE", unusedPath, null, 200, confirmation);
         admin.send("POST", precheck(unused), null, 404);
-        assertThatThrownBy(() -> jdbc.update("INSERT INTO test_outbound_company(company_id) VALUES (?)", unused))
+        assertThatThrownBy(() -> jdbc.update("""
+                INSERT INTO shipment_application(application_no,submit_token,applicant_account_id,shipment_status,
+                    sender_name,sender_phone,recipient_name,recipient_phone,recipient_address,item_description,
+                    submitted_at,accepted_by_account_id,accepted_at,company_id,tracking_no,dispatched_by_account_id,dispatched_at)
+                SELECT 'JJ20261224000002','req001-tok-2',stu.account_id,'DISPATCHED',
+                    '寄件样例','13800000193','收件样例','13900000193','杭州市钱塘区样例路1号','测试书本',
+                    NOW(),stf.account_id,NOW(),?,'SHIP-02',stf.account_id,NOW()
+                FROM account stu JOIN account stf ON stf.account_no='staff093'
+                WHERE stu.account_no='00120093'
+                """, unused))
                 .isInstanceOf(org.springframework.dao.DataIntegrityViolationException.class);
     }
 
@@ -419,17 +430,21 @@ class Req001MySqlTest {
     static class TestBeans {
         static final AtomicBoolean FAIL_OUTBOUND = new AtomicBoolean();
         @Bean @Primary TestClock testClock() { return new TestClock(); }
-        @Bean CompanyReferenceSource outbound(JdbcTemplate jdbc) {
-            return source(jdbc, CompanyReferenceSource.Side.OUTBOUND, "test_outbound_company", FAIL_OUTBOUND);
-        }
-        private static CompanyReferenceSource source(JdbcTemplate jdbc, CompanyReferenceSource.Side side,
-                                                     String table, AtomicBoolean fail) {
-            return new CompanyReferenceSource() {
-                @Override public Side side() { return side; }
-                @Override public boolean hasReference(String id) {
-                    if (fail.get()) throw new IllegalStateException("测试读取失败");
-                    return !jdbc.queryForList("SELECT id FROM " + table + " WHERE company_id=CAST(? AS UNSIGNED) LIMIT 1", id)
-                            .isEmpty();
+        @Bean static BeanPostProcessor failOutboundWrapper() {
+            return new BeanPostProcessor() {
+                @Override
+                public Object postProcessAfterInitialization(Object bean, String beanName) {
+                    if (bean instanceof CompanyReferenceSource source
+                            && source.side() == CompanyReferenceSource.Side.OUTBOUND) {
+                        return new CompanyReferenceSource() {
+                            @Override public Side side() { return Side.OUTBOUND; }
+                            @Override public boolean hasReference(String id) {
+                                if (FAIL_OUTBOUND.get()) throw new IllegalStateException("测试读取失败");
+                                return source.hasReference(id);
+                            }
+                        };
+                    }
+                    return bean;
                 }
             };
         }
