@@ -1,8 +1,8 @@
 openapi: 3.0.3
 info:
   title: 校园快递收发系统公共接口契约
-  version: 0.5.0-draft
-  description: REQ-001～004接口草案，认证采用服务端Session及HttpOnly Cookie。
+  version: 0.6.0-draft
+  description: REQ-001～005接口草案，认证采用服务端Session及HttpOnly Cookie；REQ-005统计结果不落库。
 servers:
   - url: http://localhost:8080/api/v1
     description: 本地后端，应用初始化并启动后生效
@@ -1910,6 +1910,145 @@ paths:
           $ref: '#/components/responses/Conflict'
         '500':
           $ref: '#/components/responses/InternalError'
+  /statistics:
+    get:
+      tags: [REQ-005]
+      operationId: getStatisticSummary
+      summary: 查询七项业务统计汇总（管理员和工作人员，学生403）
+      x-functions: [FUNC-005-01, FUNC-005-02, FUNC-005-03, FUNC-005-04, FUNC-005-05, FUNC-005-06, FUNC-005-07, FUNC-005-08, FUNC-005-09, FUNC-005-10]
+      x-roles: [staff, admin]
+      x-allow-password-change-required: false
+      security:
+      - sessionCookie: []
+      parameters:
+      - $ref: '#/components/parameters/RequestId'
+      - in: query
+        name: from
+        required: true
+        description: 统计期间起始日期，按UTC+08:00自然日含当日。
+        schema: {type: string, format: date}
+      - in: query
+        name: to
+        required: true
+        description: 统计期间结束日期，按UTC+08:00自然日含当日，不得早于from。
+        schema: {type: string, format: date}
+      responses:
+        '200':
+          description: 七项统计指标；来源读取成功且无记录时为0，单个来源失败时受影响指标value为null且available=false，本次结果标注不完整。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessResponse'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/StatisticSummary'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /statistics/details:
+    get:
+      tags: [REQ-005]
+      operationId: getStatisticDetails
+      summary: 分页查询单项指标的来源明细（仅记录编号、事件、时间、状态和公司信息）
+      x-functions: [FUNC-005-03, FUNC-005-04, FUNC-005-05, FUNC-005-06, FUNC-005-07, FUNC-005-08, FUNC-005-09]
+      x-roles: [staff, admin]
+      x-allow-password-change-required: false
+      security:
+      - sessionCookie: []
+      parameters:
+      - $ref: '#/components/parameters/RequestId'
+      - in: query
+        name: indicator
+        required: true
+        description: 指标稳定代码。
+        schema:
+          $ref: '#/components/schemas/StatisticIndicatorCode'
+      - in: query
+        name: from
+        required: true
+        description: 统计期间起始日期；当前待取量为查询时刻存量，不使用本参数筛选。
+        schema: {type: string, format: date}
+      - in: query
+        name: to
+        required: true
+        description: 统计期间结束日期；当前待取量为查询时刻存量，不使用本参数筛选。
+        schema: {type: string, format: date}
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: 来源明细分页；无符合记录时items为空数组、total为0，不返回联系人姓名、手机号、详细地址或敏感更正原值。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessResponse'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/StatisticDetail'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /statistics/reconciliation-checks:
+    post:
+      tags: [REQ-005]
+      operationId: checkStatistic
+      summary: 按原统计期间重算系统值并与实际值核对（结果不保存）
+      x-functions: [FUNC-005-11]
+      x-roles: [staff, admin]
+      x-allow-password-change-required: false
+      security:
+      - sessionCookie: []
+      parameters:
+      - $ref: '#/components/parameters/RequestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StatisticReconciliationInput'
+      responses:
+        '200':
+          description: 系统值、实际值及差异（实际值减系统值）；来源失败时systemValue与difference为null，complete=false。核对结果只在本次响应中返回，不写业务表。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SuccessResponse'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/StatisticReconciliation'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalError'
 components:
   securitySchemes:
     sessionCookie:
@@ -2841,6 +2980,103 @@ components:
         page: {type: integer, minimum: 1}
         size: {type: integer, minimum: 1, maximum: 100}
         total: {type: integer, format: int64, minimum: 0}
+    StatisticIndicatorCode:
+      type: string
+      enum: [PERIOD_INBOUND, PERIOD_PICKUP, CURRENT_PENDING_PICKUP, PERIOD_DISPATCH, PERIOD_EFFECTIVE_REFUSAL, PERIOD_RETURN_COMPLETED, PERIOD_SHIPMENT_CANCEL]
+    StatisticPeriod:
+      type: object
+      additionalProperties: false
+      required: [from, to]
+      properties:
+        from: {type: string, format: date}
+        to: {type: string, format: date}
+    StatisticIndicator:
+      type: object
+      additionalProperties: false
+      required: [code, name, type, unit, caliberText, sortNo]
+      properties:
+        code: {$ref: '#/components/schemas/StatisticIndicatorCode'}
+        name: {type: string}
+        type: {type: string, enum: [PERIOD, POINT]}
+        unit: {type: string}
+        caliberText: {type: string}
+        sortNo: {type: integer, minimum: 1, maximum: 7}
+    StatisticResult:
+      type: object
+      additionalProperties: false
+      required: [indicator, value, available, failedSource]
+      properties:
+        indicator: {$ref: '#/components/schemas/StatisticIndicator'}
+        value: {type: integer, format: int64, minimum: 0, nullable: true}
+        available: {type: boolean}
+        failedSource: {type: string, nullable: true}
+    StatisticSummary:
+      type: object
+      additionalProperties: false
+      required: [period, queriedAt, generatedAt, complete, failedSources, indicators]
+      properties:
+        period: {$ref: '#/components/schemas/StatisticPeriod'}
+        queriedAt: {type: string, format: date-time}
+        generatedAt: {type: string, format: date-time}
+        complete: {type: boolean}
+        failedSources:
+          type: array
+          items: {type: string}
+        indicators:
+          type: array
+          minItems: 7
+          maxItems: 7
+          items: {$ref: '#/components/schemas/StatisticResult'}
+    StatisticDetailItem:
+      type: object
+      additionalProperties: false
+      required: [recordNo, eventType, eventTime, status, companyId, companyName]
+      properties:
+        recordNo: {type: string}
+        eventType: {type: string, enum: [INBOUND, PICKUP_COMPLETED, PENDING_PICKUP, DISPATCHED, REFUSAL_SUBMITTED, RETURN_COMPLETED, CANCELLED]}
+        eventTime: {type: string, format: date-time, nullable: true}
+        status: {type: string}
+        companyId: {$ref: '#/components/schemas/AccountId', nullable: true}
+        companyName: {type: string, nullable: true}
+    StatisticDetail:
+      type: object
+      additionalProperties: false
+      required: [indicator, period, queriedAt, items, page, size, total]
+      properties:
+        indicator: {$ref: '#/components/schemas/StatisticIndicator'}
+        period: {$ref: '#/components/schemas/StatisticPeriod'}
+        queriedAt: {type: string, format: date-time}
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/StatisticDetailItem'}
+        page: {type: integer, minimum: 1}
+        size: {type: integer, minimum: 1, maximum: 100}
+        total: {type: integer, format: int64, minimum: 0}
+    StatisticReconciliationInput:
+      type: object
+      additionalProperties: false
+      required: [indicatorCode, from, to, actualValue]
+      properties:
+        indicatorCode: {$ref: '#/components/schemas/StatisticIndicatorCode'}
+        from: {type: string, format: date}
+        to: {type: string, format: date}
+        actualValue: {type: integer, format: int64, minimum: 0}
+    StatisticReconciliation:
+      type: object
+      additionalProperties: false
+      required: [indicator, period, queriedAt, generatedAt, complete, failedSources, systemValue, actualValue, difference]
+      properties:
+        indicator: {$ref: '#/components/schemas/StatisticIndicator'}
+        period: {$ref: '#/components/schemas/StatisticPeriod'}
+        queriedAt: {type: string, format: date-time}
+        generatedAt: {type: string, format: date-time}
+        complete: {type: boolean}
+        failedSources:
+          type: array
+          items: {type: string}
+        systemValue: {type: integer, format: int64, minimum: 0, nullable: true}
+        actualValue: {type: integer, format: int64, minimum: 0}
+        difference: {type: integer, format: int64, nullable: true}
   responses:
     BadRequest:
       description: 参数格式或字段校验失败，code为INVALID_ARGUMENT。

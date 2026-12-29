@@ -500,6 +500,11 @@ public class ShipmentRepository {
 
     public List<ShipmentStatistics.DispatchedItem> dispatchedDetails(
             LocalDateTime start, LocalDateTime endExclusive) {
+        return dispatchedDetails(start, endExclusive, Integer.MAX_VALUE, 0);
+    }
+
+    public List<ShipmentStatistics.DispatchedItem> dispatchedDetails(
+            LocalDateTime start, LocalDateTime endExclusive, int limit, long offset) {
         return db.query(
                 """
                 SELECT s.application_no, s.dispatched_at, s.shipment_status, s.company_id, cc.company_name
@@ -507,7 +512,7 @@ public class ShipmentRepository {
                 LEFT JOIN courier_company cc ON cc.company_id = s.company_id
                 WHERE s.shipment_status = 'DISPATCHED'
                   AND s.dispatched_at >= ? AND s.dispatched_at < ?
-                ORDER BY s.dispatched_at DESC, s.application_no ASC
+                ORDER BY s.dispatched_at DESC, s.application_no ASC LIMIT ? OFFSET ?
                 """,
                 (rs, index) ->
                         new ShipmentStatistics.DispatchedItem(
@@ -518,18 +523,25 @@ public class ShipmentRepository {
                                 rs.getString("company_id"),
                                 rs.getString("company_name")),
                 start,
-                endExclusive);
+                endExclusive,
+                limit,
+                offset);
     }
 
     public List<ShipmentStatistics.CancelledItem> cancelledDetails(
             LocalDateTime start, LocalDateTime endExclusive) {
+        return cancelledDetails(start, endExclusive, Integer.MAX_VALUE, 0);
+    }
+
+    public List<ShipmentStatistics.CancelledItem> cancelledDetails(
+            LocalDateTime start, LocalDateTime endExclusive, int limit, long offset) {
         return db.query(
                 """
                 SELECT s.application_no, s.cancel_method, s.cancelled_at, s.shipment_status
                 FROM shipment_application s
                 WHERE s.shipment_status = 'CANCELLED'
                   AND s.cancelled_at >= ? AND s.cancelled_at < ?
-                ORDER BY s.cancelled_at DESC, s.application_no ASC
+                ORDER BY s.cancelled_at DESC, s.application_no ASC LIMIT ? OFFSET ?
                 """,
                 (rs, index) ->
                         new ShipmentStatistics.CancelledItem(
@@ -539,7 +551,9 @@ public class ShipmentRepository {
                                 time(rs, "cancelled_at"),
                                 rs.getString("shipment_status")),
                 start,
-                endExclusive);
+                endExclusive,
+                limit,
+                offset);
     }
 
     private static String escapeLike(String raw) {

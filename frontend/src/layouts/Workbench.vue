@@ -71,6 +71,8 @@ function logout() {
           <RouterLink to="/admin/inbounds">记录查询（只读）</RouterLink>
           <p class="nav-heading">寄件与取消</p>
           <RouterLink to="/admin/shipments">寄件查询（只读）</RouterLink>
+          <p class="nav-heading">业务统计</p>
+          <RouterLink to="/admin/statistics">统计查询</RouterLink>
         </template>
         <template v-else>
           <RouterLink :to="home[account.role]">首页</RouterLink>
@@ -90,6 +92,8 @@ function logout() {
             <RouterLink to="/staff/records">记录查询</RouterLink>
             <p class="nav-heading">寄件与取消</p>
             <RouterLink to="/staff/shipments">寄件办理</RouterLink>
+            <p class="nav-heading">业务统计</p>
+            <RouterLink to="/staff/statistics">统计查询</RouterLink>
           </template>
         </template>
         <p class="nav-heading">账号安全</p>
