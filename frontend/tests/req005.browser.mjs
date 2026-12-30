@@ -68,6 +68,31 @@ try {
   assert.ok((await staff.locator('.access-card').innerText()).includes('工作人员'))
   await staff.screenshot({ path: join(shots, 'staff-statistics.png') })
 
+  // 1b. 期间校验：起止颠倒、缺少日期，期间外指标为0而当前待取量不受期间影响
+  await setPeriod(staff, '2026-03-31', '2026-03-01')
+  await staff.getByRole('button', { name: '查询', exact: true }).click()
+  await staff.getByText('结束日期不得早于起始日期', { exact: true }).waitFor()
+  await staff.getByLabel('结束日期', { exact: true }).fill('')
+  await staff.getByRole('button', { name: '查询', exact: true }).click()
+  assert.equal(
+    await staff.getByLabel('结束日期', { exact: true }).evaluate(input => input.validity.valueMissing),
+    true,
+  )
+  await setPeriod(staff, '2020-01-01', '2020-01-02')
+  await staff.getByRole('button', { name: '查询', exact: true }).click()
+  await staff.waitForFunction(
+    () => document.querySelector('.statistic-value')?.textContent?.includes('0'),
+  )
+  assert.deepEqual(
+    (await staff.locator('.statistic-value').allInnerTexts()).map(text => text.replace(/\s+/g, '')),
+    ['0件', '0件', '2件', '0件', '0件', '0件', '0件'],
+  )
+  await setPeriod(staff, '2026-03-01', '2026-03-31')
+  await staff.getByRole('button', { name: '查询', exact: true }).click()
+  await staff.waitForFunction(
+    () => document.querySelector('.statistic-value')?.textContent?.includes('5'),
+  )
+
   // 2. 来源明细：顶部数值、运单号与计入列
   await cards.nth(0).getByRole('link', { name: '查看来源明细' }).click()
   await staff.waitForURL('**/staff/statistics/PERIOD_INBOUND**')
@@ -90,6 +115,11 @@ try {
   await staff.getByRole('button', { name: '重新查询', exact: true }).click()
   const inboundRow = staff.locator('table tbody tr', { hasText: '期间入库量' }).first()
   await inboundRow.getByLabel('期间入库量实际值').waitFor()
+  await staff.getByRole('button', { name: '核对全部', exact: true }).click()
+  await staff.getByText('请至少填写一项实际值', { exact: true }).waitFor()
+  await inboundRow.getByLabel('期间入库量实际值').fill('-1')
+  await staff.getByRole('button', { name: '核对全部', exact: true }).click()
+  await staff.getByText('期间入库量的实际值须为非负整数', { exact: true }).waitFor()
   await inboundRow.getByLabel('期间入库量实际值').fill('7')
   const checkedResponse = staff.waitForResponse(response => response.url().includes('/statistics/reconciliation-checks'))
   await staff.getByRole('button', { name: '核对全部', exact: true }).click()
@@ -101,6 +131,10 @@ try {
   assert.equal((await checkCells.nth(4).innerText()).trim(), '差异')
   assert.ok((await staff.locator('.check-note').innerText()).includes('不保存'))
   await staff.screenshot({ path: join(shots, 'staff-statistics-check.png') })
+  await staff.reload()
+  await staff.getByLabel('期间入库量实际值').waitFor()
+  assert.equal(await staff.getByLabel('期间入库量实际值').inputValue(), '')
+  assert.equal((await staff.locator('.check-status').first().innerText()).trim(), '未核对')
 
   // 4. 管理员侧栏入口与只读汇总
   await login(admin, 'admin005', 'TestPass0')

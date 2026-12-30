@@ -221,6 +221,20 @@ class Req005MySqlTest {
             assertThat(item.path("indicator").path("unit").asText()).isEqualTo("件");
             assertThat(item.path("indicator").path("caliberText").asText()).isNotBlank();
         }
+
+        // 期间边界：开始日00:00计入，结束日次日00:00不计入。
+        seedInbound("RK20260401000001", "TCK00501001", "ZZ0001", "PENDING_PICKUP",
+                "2026-04-01 00:00:00");
+        seedInbound("RK20260501000001", "TCK00501002", "ZZ0002", "PENDING_PICKUP",
+                "2026-05-01 00:00:00");
+        try {
+            JsonNode boundary = send(staff, "GET",
+                    "/statistics?from=2026-04-01&to=2026-04-30", null, 200).path("data");
+            assertThat(boundary.path("indicators").get(0).path("value").asLong()).isEqualTo(1);
+        } finally {
+            db.update("DELETE FROM inbound_record WHERE inbound_no IN"
+                    + " ('RK20260401000001','RK20260501000001')");
+        }
     }
 
     @Test
@@ -284,6 +298,14 @@ class Req005MySqlTest {
 
     @Test
     void reconciliationComparesSystemAndActualValues() throws Exception {
+        JsonNode same = send(staff, "POST", "/statistics/reconciliation-checks",
+                Map.of("indicatorCode", "PERIOD_INBOUND", "from", "2026-03-01",
+                        "to", "2026-03-31", "actualValue", 5),
+                200).path("data");
+        assertThat(same.path("systemValue").asLong()).isEqualTo(5);
+        assertThat(same.path("actualValue").asLong()).isEqualTo(5);
+        assertThat(same.path("difference").asLong()).isZero();
+
         JsonNode zero = send(staff, "POST", "/statistics/reconciliation-checks",
                 Map.of("indicatorCode", "PERIOD_INBOUND", "from", "2026-03-01",
                         "to", "2026-03-31", "actualValue", 7),
