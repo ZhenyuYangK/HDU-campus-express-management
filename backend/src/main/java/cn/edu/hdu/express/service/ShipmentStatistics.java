@@ -23,6 +23,7 @@ public class ShipmentStatistics {
 
     public record DispatchedItem(
             String applicationNo,
+            String trackingNo,
             String eventType,
             OffsetDateTime dispatchedAt,
             String shipmentStatus,

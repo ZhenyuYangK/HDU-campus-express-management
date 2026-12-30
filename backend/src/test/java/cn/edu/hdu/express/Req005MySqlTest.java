@@ -251,8 +251,10 @@ class Req005MySqlTest {
         assertThat(first.path("items").size()).isEqualTo(2);
         assertThat(first.path("items").get(0).path("recordNo").asText())
                 .isEqualTo("RK20260309000001");
+        assertThat(first.path("items").get(0).path("trackingNo").asText()).isEqualTo("TCK00500005");
         assertThat(first.path("items").get(0).path("eventType").asText()).isEqualTo("INBOUND");
         assertThat(first.path("items").get(0).path("companyName").asText()).isEqualTo("顺丰速运");
+        assertThat(first.path("generatedAt").asText()).contains("+08:00");
         assertThat(first.toPrettyString())
                 .doesNotContain("receiverName")
                 .doesNotContain("receiverPhone")

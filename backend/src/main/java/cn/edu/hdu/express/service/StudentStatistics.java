@@ -23,6 +23,7 @@ public class StudentStatistics {
 
     public record PickupItem(
             String inboundNo,
+            String trackingNo,
             OffsetDateTime pickedUpAt,
             String status,
             String companyId,
@@ -30,6 +31,7 @@ public class StudentStatistics {
 
     public record RefusalItem(
             String requestNo,
+            String trackingNo,
             OffsetDateTime requestedAt,
             String status,
             String companyId,

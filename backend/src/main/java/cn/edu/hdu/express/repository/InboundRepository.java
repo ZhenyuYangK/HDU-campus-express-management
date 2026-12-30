@@ -340,7 +340,8 @@ public class InboundRepository {
             LocalDateTime start, LocalDateTime end, int limit, long offset) {
         return db.query(
                 """
-                SELECT i.inbound_no,i.arrived_at,i.package_status,i.company_id,c.company_name
+                SELECT i.inbound_no,i.tracking_no,i.arrived_at,i.package_status,i.company_id,
+                       c.company_name
                 FROM inbound_record i JOIN courier_company c ON c.company_id=i.company_id
                 WHERE i.arrived_at>=? AND i.arrived_at<?
                 ORDER BY i.arrived_at DESC,i.inbound_no ASC LIMIT ? OFFSET ?
@@ -348,6 +349,7 @@ public class InboundRepository {
                 (r, n) ->
                         new InboundStatistics.InboundItem(
                                 r.getString("inbound_no"),
+                                r.getString("tracking_no"),
                                 time(r, "arrived_at"),
                                 r.getString("package_status"),
                                 r.getString("company_id"),
@@ -362,7 +364,7 @@ public class InboundRepository {
             LocalDateTime start, LocalDateTime end, int limit, long offset) {
         return db.query(
                 """
-                SELECT r.return_no,r.return_source,r.completed_at,i.package_status,
+                SELECT r.return_no,i.tracking_no,r.return_source,r.completed_at,i.package_status,
                        i.company_id,c.company_name
                 FROM return_record r
                 JOIN inbound_record i USING(inbound_id)
@@ -373,6 +375,7 @@ public class InboundRepository {
                 (r, n) ->
                         new InboundStatistics.ReturnItem(
                                 r.getString("return_no"),
+                                r.getString("tracking_no"),
                                 r.getString("return_source"),
                                 time(r, "completed_at"),
                                 r.getString("package_status"),
@@ -387,7 +390,8 @@ public class InboundRepository {
     public List<InboundStatistics.InboundItem> pendingDetails(int limit, long offset) {
         return db.query(
                 """
-                SELECT i.inbound_no,i.arrived_at,i.package_status,i.company_id,c.company_name
+                SELECT i.inbound_no,i.tracking_no,i.arrived_at,i.package_status,i.company_id,
+                       c.company_name
                 FROM inbound_record i JOIN courier_company c ON c.company_id=i.company_id
                 WHERE i.package_status='PENDING_PICKUP'
                 ORDER BY i.arrived_at ASC,i.inbound_no ASC LIMIT ? OFFSET ?
@@ -395,6 +399,7 @@ public class InboundRepository {
                 (r, n) ->
                         new InboundStatistics.InboundItem(
                                 r.getString("inbound_no"),
+                                r.getString("tracking_no"),
                                 time(r, "arrived_at"),
                                 r.getString("package_status"),
                                 r.getString("company_id"),

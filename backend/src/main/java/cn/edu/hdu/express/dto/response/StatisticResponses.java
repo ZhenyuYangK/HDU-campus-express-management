@@ -25,6 +25,7 @@ public final class StatisticResponses {
 
     public record DetailItem(
             String recordNo,
+            String trackingNo,
             String eventType,
             OffsetDateTime eventTime,
             String status,
@@ -35,6 +36,7 @@ public final class StatisticResponses {
             Indicator indicator,
             Period period,
             OffsetDateTime queriedAt,
+            OffsetDateTime generatedAt,
             List<DetailItem> items,
             int page,
             int size,

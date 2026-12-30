@@ -507,7 +507,8 @@ public class ShipmentRepository {
             LocalDateTime start, LocalDateTime endExclusive, int limit, long offset) {
         return db.query(
                 """
-                SELECT s.application_no, s.dispatched_at, s.shipment_status, s.company_id, cc.company_name
+                SELECT s.application_no, s.tracking_no, s.dispatched_at, s.shipment_status,
+                       s.company_id, cc.company_name
                 FROM shipment_application s
                 LEFT JOIN courier_company cc ON cc.company_id = s.company_id
                 WHERE s.shipment_status = 'DISPATCHED'
@@ -517,6 +518,7 @@ public class ShipmentRepository {
                 (rs, index) ->
                         new ShipmentStatistics.DispatchedItem(
                                 rs.getString("application_no"),
+                                rs.getString("tracking_no"),
                                 "DISPATCHED",
                                 time(rs, "dispatched_at"),
                                 rs.getString("shipment_status"),

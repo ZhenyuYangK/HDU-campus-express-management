@@ -203,22 +203,24 @@ public class StudentRepository {
     public List<StudentStatistics.PickupItem> pickupDetails(
             LocalDateTime start, LocalDateTime end, int limit, long offset) {
         return db.query("""
-                SELECT i.inbound_no,p.picked_up_at,i.package_status,i.company_id,c.company_name
+                SELECT i.inbound_no,i.tracking_no,p.picked_up_at,i.package_status,i.company_id,
+                       c.company_name
                 FROM pickup_record p
                 JOIN inbound_record i USING(inbound_id)
                 JOIN courier_company c ON c.company_id=i.company_id
                 WHERE p.picked_up_at>=? AND p.picked_up_at<?
                 ORDER BY p.picked_up_at DESC,i.inbound_no ASC LIMIT ? OFFSET ?
                 """, (r,n) -> new StudentStatistics.PickupItem(
-                r.getString("inbound_no"), time(r,"picked_up_at"), r.getString("package_status"),
-                r.getString("company_id"), r.getString("company_name")),
+                r.getString("inbound_no"), r.getString("tracking_no"), time(r,"picked_up_at"),
+                r.getString("package_status"), r.getString("company_id"), r.getString("company_name")),
                 start, end, limit, offset);
     }
 
     public List<StudentStatistics.RefusalItem> refusalDetails(
             LocalDateTime start, LocalDateTime end, int limit, long offset) {
         return db.query("""
-                SELECT f.request_no,f.requested_at,f.handling_status,i.company_id,c.company_name
+                SELECT f.request_no,i.tracking_no,f.requested_at,f.handling_status,i.company_id,
+                       c.company_name
                 FROM refusal_request f
                 JOIN inbound_record i USING(inbound_id)
                 JOIN courier_company c ON c.company_id=i.company_id
@@ -226,8 +228,9 @@ public class StudentRepository {
                   AND f.handling_status NOT IN ('WITHDRAWN','ENDED_BY_CORRECTION')
                 ORDER BY f.requested_at DESC,f.request_no ASC LIMIT ? OFFSET ?
                 """, (r,n) -> new StudentStatistics.RefusalItem(
-                r.getString("request_no"), time(r,"requested_at"), r.getString("handling_status"),
-                r.getString("company_id"), r.getString("company_name")),
+                r.getString("request_no"), r.getString("tracking_no"), time(r,"requested_at"),
+                r.getString("handling_status"), r.getString("company_id"),
+                r.getString("company_name")),
                 start, end, limit, offset);
     }
 }

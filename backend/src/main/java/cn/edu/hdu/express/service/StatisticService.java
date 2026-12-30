@@ -113,6 +113,7 @@ public class StatisticService {
                                                 period.from(), period.to().plusDays(1), size, offset),
                                         "INBOUND",
                                         InboundStatistics.InboundItem::inboundNo,
+                                        InboundStatistics.InboundItem::trackingNo,
                                         InboundStatistics.InboundItem::arrivedAt,
                                         InboundStatistics.InboundItem::status,
                                         InboundStatistics.InboundItem::companyId,
@@ -122,6 +123,7 @@ public class StatisticService {
                                         student.pickupPage(period.from(), period.to(), size, offset),
                                         "PICKUP_COMPLETED",
                                         StudentStatistics.PickupItem::inboundNo,
+                                        StudentStatistics.PickupItem::trackingNo,
                                         StudentStatistics.PickupItem::pickedUpAt,
                                         StudentStatistics.PickupItem::status,
                                         StudentStatistics.PickupItem::companyId,
@@ -131,6 +133,7 @@ public class StatisticService {
                                         inbound.pendingPage(size, offset),
                                         "PENDING_PICKUP",
                                         InboundStatistics.InboundItem::inboundNo,
+                                        InboundStatistics.InboundItem::trackingNo,
                                         InboundStatistics.InboundItem::arrivedAt,
                                         InboundStatistics.InboundItem::status,
                                         InboundStatistics.InboundItem::companyId,
@@ -141,6 +144,7 @@ public class StatisticService {
                                                 period.from(), period.to(), size, offset),
                                         "DISPATCHED",
                                         ShipmentStatistics.DispatchedItem::applicationNo,
+                                        ShipmentStatistics.DispatchedItem::trackingNo,
                                         ShipmentStatistics.DispatchedItem::dispatchedAt,
                                         ShipmentStatistics.DispatchedItem::shipmentStatus,
                                         ShipmentStatistics.DispatchedItem::companyId,
@@ -150,6 +154,7 @@ public class StatisticService {
                                         student.refusalPage(period.from(), period.to(), size, offset),
                                         "REFUSAL_SUBMITTED",
                                         StudentStatistics.RefusalItem::requestNo,
+                                        StudentStatistics.RefusalItem::trackingNo,
                                         StudentStatistics.RefusalItem::requestedAt,
                                         StudentStatistics.RefusalItem::status,
                                         StudentStatistics.RefusalItem::companyId,
@@ -160,6 +165,7 @@ public class StatisticService {
                                                 period.from(), period.to().plusDays(1), size, offset),
                                         "RETURN_COMPLETED",
                                         InboundStatistics.ReturnItem::returnNo,
+                                        InboundStatistics.ReturnItem::trackingNo,
                                         InboundStatistics.ReturnItem::completedAt,
                                         InboundStatistics.ReturnItem::status,
                                         InboundStatistics.ReturnItem::companyId,
@@ -170,6 +176,7 @@ public class StatisticService {
                                                 period.from(), period.to(), size, offset),
                                         "CANCELLED",
                                         ShipmentStatistics.CancelledItem::applicationNo,
+                                        null,
                                         ShipmentStatistics.CancelledItem::cancelledAt,
                                         ShipmentStatistics.CancelledItem::shipmentStatus,
                                         null,
@@ -187,6 +194,7 @@ public class StatisticService {
                 toIndicator(indicator),
                 period,
                 queriedAt,
+                now(),
                 view.items(),
                 page,
                 size,
@@ -345,36 +353,39 @@ public class StatisticService {
                 InboundStatistics.Page<T> page,
                 String eventType,
                 Getter<T, String> recordNo,
+                Getter<T, String> trackingNo,
                 Getter<T, OffsetDateTime> eventTime,
                 Getter<T, String> status,
                 Getter<T, String> companyId,
                 Getter<T, String> companyName) {
-            return map(page.items(), page.total(), eventType, recordNo, eventTime, status, companyId,
-                    companyName);
+            return map(page.items(), page.total(), eventType, recordNo, trackingNo, eventTime, status,
+                    companyId, companyName);
         }
 
         private static <T> PageView from(
                 StudentStatistics.Page<T> page,
                 String eventType,
                 Getter<T, String> recordNo,
+                Getter<T, String> trackingNo,
                 Getter<T, OffsetDateTime> eventTime,
                 Getter<T, String> status,
                 Getter<T, String> companyId,
                 Getter<T, String> companyName) {
-            return map(page.items(), page.total(), eventType, recordNo, eventTime, status, companyId,
-                    companyName);
+            return map(page.items(), page.total(), eventType, recordNo, trackingNo, eventTime, status,
+                    companyId, companyName);
         }
 
         private static <T> PageView from(
                 ShipmentStatistics.Page<T> page,
                 String eventType,
                 Getter<T, String> recordNo,
+                Getter<T, String> trackingNo,
                 Getter<T, OffsetDateTime> eventTime,
                 Getter<T, String> status,
                 Getter<T, String> companyId,
                 Getter<T, String> companyName) {
-            return map(page.items(), page.total(), eventType, recordNo, eventTime, status, companyId,
-                    companyName);
+            return map(page.items(), page.total(), eventType, recordNo, trackingNo, eventTime, status,
+                    companyId, companyName);
         }
 
         private static <T> PageView map(
@@ -382,6 +393,7 @@ public class StatisticService {
                 long total,
                 String eventType,
                 Getter<T, String> recordNo,
+                Getter<T, String> trackingNo,
                 Getter<T, OffsetDateTime> eventTime,
                 Getter<T, String> status,
                 Getter<T, String> companyId,
@@ -392,6 +404,7 @@ public class StatisticService {
                                     row ->
                                             new DetailItem(
                                                     recordNo.get(row),
+                                                    trackingNo == null ? null : trackingNo.get(row),
                                                     eventType,
                                                     eventTime.get(row),
                                                     status.get(row),

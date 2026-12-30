@@ -23,6 +23,7 @@ public class InboundStatistics {
 
     public record InboundItem(
             String inboundNo,
+            String trackingNo,
             OffsetDateTime arrivedAt,
             String status,
             String companyId,
@@ -30,6 +31,7 @@ public class InboundStatistics {
 
     public record ReturnItem(
             String returnNo,
+            String trackingNo,
             String returnSource,
             OffsetDateTime completedAt,
             String status,

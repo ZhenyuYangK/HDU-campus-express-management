@@ -63,30 +63,43 @@ try {
     (await staff.locator('.statistic-value').allInnerTexts()).map(text => text.replace(/\s+/g, '')),
     ['5件', '1件', '2件', '1件', '1件', '1件', '1件'],
   )
+  assert.equal(await staff.locator('.statistic-summary-table tbody tr').count(), 7)
+  assert.ok((await staff.locator('.access-card').innerText()).includes('staff005'))
+  assert.ok((await staff.locator('.access-card').innerText()).includes('工作人员'))
   await staff.screenshot({ path: join(shots, 'staff-statistics.png') })
 
-  // 2. 来源明细分页与字段
+  // 2. 来源明细：顶部数值、运单号与计入列
   await cards.nth(0).getByRole('link', { name: '查看来源明细' }).click()
   await staff.waitForURL('**/staff/statistics/PERIOD_INBOUND**')
   await staff.getByRole('heading', { name: '期间入库量', exact: true }).waitFor()
+  assert.equal((await staff.locator('.detail-value').innerText()).replace(/\s+/g, ''), '5件')
   assert.equal(await staff.locator('tbody tr').count(), 5)
-  assert.equal((await staff.locator('tbody tr').first().locator('td').first().innerText()).trim(), 'RK20260309000001')
+  const detailCells = staff.locator('tbody tr').first().locator('td')
+  assert.equal((await detailCells.nth(0).innerText()).trim(), 'RK20260309000001')
+  assert.equal((await detailCells.nth(1).innerText()).trim(), 'TCK00500005')
+  assert.equal((await detailCells.nth(6).innerText()).trim(), '计入')
+  await staff.screenshot({ path: join(shots, 'staff-statistics-detail.png') })
   await staff.getByRole('link', { name: '返回统计汇总' }).click()
   await staff.getByRole('heading', { name: '业务统计', exact: true }).waitFor()
 
-  // 3. 结果核对：系统值5，实际值7，差异2，且提示不保存
+  // 3. 结果核对：七项同表，系统值5、实际值7、差异+2，说明不保存
   await staff.getByRole('link', { name: '结果核对' }).click()
   await staff.waitForURL('**/staff/statistics/check')
   await staff.getByRole('heading', { name: '统计结果核对', exact: true }).waitFor()
   await setPeriod(staff, '2026-03-01', '2026-03-31')
-  await staff.getByLabel('实际值（件）', { exact: true }).fill('7')
-  await staff.getByRole('button', { name: '核对', exact: true }).click()
-  await staff.getByRole('heading', { name: '期间入库量', exact: true }).waitFor()
-  const checkCells = staff.locator('.check-result dd')
-  assert.equal((await checkCells.nth(0).innerText()).trim(), '5')
-  assert.equal((await checkCells.nth(1).innerText()).trim(), '7')
-  assert.equal((await checkCells.nth(2).innerText()).trim(), '2')
-  assert.ok((await staff.locator('.check-result').innerText()).includes('不保存'))
+  await staff.getByRole('button', { name: '重新查询', exact: true }).click()
+  const inboundRow = staff.locator('table tbody tr', { hasText: '期间入库量' }).first()
+  await inboundRow.getByLabel('期间入库量实际值').waitFor()
+  await inboundRow.getByLabel('期间入库量实际值').fill('7')
+  const checkedResponse = staff.waitForResponse(response => response.url().includes('/statistics/reconciliation-checks'))
+  await staff.getByRole('button', { name: '核对全部', exact: true }).click()
+  await checkedResponse
+  await inboundRow.locator('.check-status.diff').waitFor()
+  const checkCells = inboundRow.locator('td')
+  assert.equal((await checkCells.nth(1).innerText()).replace(/\s+/g, ' ').trim(), '5 件')
+  assert.equal((await checkCells.nth(3).innerText()).trim(), '+2')
+  assert.equal((await checkCells.nth(4).innerText()).trim(), '差异')
+  assert.ok((await staff.locator('.check-note').innerText()).includes('不保存'))
   await staff.screenshot({ path: join(shots, 'staff-statistics-check.png') })
 
   // 4. 管理员侧栏入口与只读汇总

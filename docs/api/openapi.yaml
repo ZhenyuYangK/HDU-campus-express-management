@@ -3030,9 +3030,10 @@ components:
     StatisticDetailItem:
       type: object
       additionalProperties: false
-      required: [recordNo, eventType, eventTime, status, companyId, companyName]
+      required: [recordNo, trackingNo, eventType, eventTime, status, companyId, companyName]
       properties:
         recordNo: {type: string}
+        trackingNo: {type: string, nullable: true}
         eventType: {type: string, enum: [INBOUND, PICKUP_COMPLETED, PENDING_PICKUP, DISPATCHED, REFUSAL_SUBMITTED, RETURN_COMPLETED, CANCELLED]}
         eventTime: {type: string, format: date-time, nullable: true}
         status: {type: string}
@@ -3041,11 +3042,12 @@ components:
     StatisticDetail:
       type: object
       additionalProperties: false
-      required: [indicator, period, queriedAt, items, page, size, total]
+      required: [indicator, period, queriedAt, generatedAt, items, page, size, total]
       properties:
         indicator: {$ref: '#/components/schemas/StatisticIndicator'}
         period: {$ref: '#/components/schemas/StatisticPeriod'}
         queriedAt: {type: string, format: date-time}
+        generatedAt: {type: string, format: date-time}
         items:
           type: array
           items: {$ref: '#/components/schemas/StatisticDetailItem'}
