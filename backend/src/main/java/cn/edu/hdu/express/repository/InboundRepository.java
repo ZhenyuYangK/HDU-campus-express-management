@@ -2,6 +2,7 @@ package cn.edu.hdu.express.repository;
 
 import cn.edu.hdu.express.common.exception.ApiException;
 import cn.edu.hdu.express.dto.response.InboundResponses.*;
+import cn.edu.hdu.express.service.InboundStatistics;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -333,6 +334,78 @@ public class InboundRepository {
                 Long.class,
                 start,
                 end);
+    }
+
+    public List<InboundStatistics.InboundItem> inboundDetails(
+            LocalDateTime start, LocalDateTime end, int limit, long offset) {
+        return db.query(
+                """
+                SELECT i.inbound_no,i.tracking_no,i.arrived_at,i.package_status,i.company_id,
+                       c.company_name
+                FROM inbound_record i JOIN courier_company c ON c.company_id=i.company_id
+                WHERE i.arrived_at>=? AND i.arrived_at<?
+                ORDER BY i.arrived_at DESC,i.inbound_no ASC LIMIT ? OFFSET ?
+                """,
+                (r, n) ->
+                        new InboundStatistics.InboundItem(
+                                r.getString("inbound_no"),
+                                r.getString("tracking_no"),
+                                time(r, "arrived_at"),
+                                r.getString("package_status"),
+                                r.getString("company_id"),
+                                r.getString("company_name")),
+                start,
+                end,
+                limit,
+                offset);
+    }
+
+    public List<InboundStatistics.ReturnItem> returnDetails(
+            LocalDateTime start, LocalDateTime end, int limit, long offset) {
+        return db.query(
+                """
+                SELECT r.return_no,i.tracking_no,r.return_source,r.completed_at,i.package_status,
+                       i.company_id,c.company_name
+                FROM return_record r
+                JOIN inbound_record i USING(inbound_id)
+                JOIN courier_company c ON c.company_id=i.company_id
+                WHERE r.completed_at>=? AND r.completed_at<?
+                ORDER BY r.completed_at DESC,r.return_no ASC LIMIT ? OFFSET ?
+                """,
+                (r, n) ->
+                        new InboundStatistics.ReturnItem(
+                                r.getString("return_no"),
+                                r.getString("tracking_no"),
+                                r.getString("return_source"),
+                                time(r, "completed_at"),
+                                r.getString("package_status"),
+                                r.getString("company_id"),
+                                r.getString("company_name")),
+                start,
+                end,
+                limit,
+                offset);
+    }
+
+    public List<InboundStatistics.InboundItem> pendingDetails(int limit, long offset) {
+        return db.query(
+                """
+                SELECT i.inbound_no,i.tracking_no,i.arrived_at,i.package_status,i.company_id,
+                       c.company_name
+                FROM inbound_record i JOIN courier_company c ON c.company_id=i.company_id
+                WHERE i.package_status='PENDING_PICKUP'
+                ORDER BY i.arrived_at ASC,i.inbound_no ASC LIMIT ? OFFSET ?
+                """,
+                (r, n) ->
+                        new InboundStatistics.InboundItem(
+                                r.getString("inbound_no"),
+                                r.getString("tracking_no"),
+                                time(r, "arrived_at"),
+                                r.getString("package_status"),
+                                r.getString("company_id"),
+                                r.getString("company_name")),
+                limit,
+                offset);
     }
 
     public String number(String kind, LocalDate day) {

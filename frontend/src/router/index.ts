@@ -15,6 +15,9 @@ const parcels = () => import('../views/StudentParcels.vue')
 const studentShipmentSubmit = () => import('../views/shipment/StudentSubmitView.vue')
 const studentShipments = () => import('../views/shipment/StudentShipmentsView.vue')
 const shipments = () => import('../views/shipment/ShipmentsView.vue')
+const statistics = () => import('../views/statistics/StatisticsView.vue')
+const statisticDetail = () => import('../views/statistics/StatisticsDetailView.vue')
+const statisticCheck = () => import('../views/statistics/StatisticsCheckView.vue')
 
 export const home: Record<Role, string> = {
   student: '/student',
@@ -43,8 +46,14 @@ export const router = createRouter({
         { path: 'staff/corrections', component: records, props: { page: 'corrections' }, meta: { role: 'staff' } },
         { path: 'staff/records', component: records, props: { page: 'records' }, meta: { role: 'staff' } },
         { path: 'staff/shipments', component: shipments, meta: { role: 'staff' } },
+        { path: 'staff/statistics', component: statistics, meta: { role: 'staff' } },
+        { path: 'staff/statistics/check', component: statisticCheck, meta: { role: 'staff' } },
+        { path: 'staff/statistics/:indicator', component: statisticDetail, meta: { role: 'staff' } },
         { path: 'admin/inbounds', component: records, props: { page: 'records' }, meta: { role: 'admin' } },
         { path: 'admin/shipments', component: shipments, meta: { role: 'admin' } },
+        { path: 'admin/statistics', component: statistics, meta: { role: 'admin' } },
+        { path: 'admin/statistics/check', component: statisticCheck, meta: { role: 'admin' } },
+        { path: 'admin/statistics/:indicator', component: statisticDetail, meta: { role: 'admin' } },
         { path: 'password', component: PasswordView },
         { path: 'admin/accounts/create', component: CreateAccountView, meta: { role: 'admin' } },
         { path: 'admin/accounts/reset', component: AccountIdentityView, props: { mode: 'reset' }, meta: { role: 'admin' } },

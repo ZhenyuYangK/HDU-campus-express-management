@@ -3,6 +3,7 @@ package cn.edu.hdu.express.repository;
 import cn.edu.hdu.express.dto.response.InboundResponses.Refusal;
 import cn.edu.hdu.express.dto.response.StudentParcel;
 import cn.edu.hdu.express.service.StudentParcelPort;
+import cn.edu.hdu.express.service.StudentStatistics;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
@@ -183,5 +184,53 @@ public class StudentRepository {
 
     private static void check(int rows) {
         if (rows != 1) throw conflict("拒收申请已变化，请刷新");
+    }
+
+    public long pickups(LocalDateTime start, LocalDateTime end) {
+        return db.queryForObject(
+                "SELECT COUNT(*) FROM pickup_record WHERE picked_up_at>=? AND picked_up_at<?",
+                Long.class, start, end);
+    }
+
+    public long effectiveRefusals(LocalDateTime start, LocalDateTime end) {
+        return db.queryForObject("""
+                SELECT COUNT(*) FROM refusal_request
+                WHERE requested_at>=? AND requested_at<?
+                  AND handling_status NOT IN ('WITHDRAWN','ENDED_BY_CORRECTION')
+                """, Long.class, start, end);
+    }
+
+    public List<StudentStatistics.PickupItem> pickupDetails(
+            LocalDateTime start, LocalDateTime end, int limit, long offset) {
+        return db.query("""
+                SELECT i.inbound_no,i.tracking_no,p.picked_up_at,i.package_status,i.company_id,
+                       c.company_name
+                FROM pickup_record p
+                JOIN inbound_record i USING(inbound_id)
+                JOIN courier_company c ON c.company_id=i.company_id
+                WHERE p.picked_up_at>=? AND p.picked_up_at<?
+                ORDER BY p.picked_up_at DESC,i.inbound_no ASC LIMIT ? OFFSET ?
+                """, (r,n) -> new StudentStatistics.PickupItem(
+                r.getString("inbound_no"), r.getString("tracking_no"), time(r,"picked_up_at"),
+                r.getString("package_status"), r.getString("company_id"), r.getString("company_name")),
+                start, end, limit, offset);
+    }
+
+    public List<StudentStatistics.RefusalItem> refusalDetails(
+            LocalDateTime start, LocalDateTime end, int limit, long offset) {
+        return db.query("""
+                SELECT f.request_no,i.tracking_no,f.requested_at,f.handling_status,i.company_id,
+                       c.company_name
+                FROM refusal_request f
+                JOIN inbound_record i USING(inbound_id)
+                JOIN courier_company c ON c.company_id=i.company_id
+                WHERE f.requested_at>=? AND f.requested_at<?
+                  AND f.handling_status NOT IN ('WITHDRAWN','ENDED_BY_CORRECTION')
+                ORDER BY f.requested_at DESC,f.request_no ASC LIMIT ? OFFSET ?
+                """, (r,n) -> new StudentStatistics.RefusalItem(
+                r.getString("request_no"), r.getString("tracking_no"), time(r,"requested_at"),
+                r.getString("handling_status"), r.getString("company_id"),
+                r.getString("company_name")),
+                start, end, limit, offset);
     }
 }

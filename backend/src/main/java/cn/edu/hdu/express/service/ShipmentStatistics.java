@@ -23,6 +23,7 @@ public class ShipmentStatistics {
 
     public record DispatchedItem(
             String applicationNo,
+            String trackingNo,
             String eventType,
             OffsetDateTime dispatchedAt,
             String shipmentStatus,
@@ -35,6 +36,8 @@ public class ShipmentStatistics {
             String cancelMethod,
             OffsetDateTime cancelledAt,
             String shipmentStatus) {}
+
+    public record Page<T>(List<T> items, long total) {}
 
     public Counts count(LocalDate startDate, LocalDate endDate) {
         validateRange(startDate, endDate);
@@ -55,6 +58,26 @@ public class ShipmentStatistics {
         validateRange(startDate, endDate);
         return shipments.cancelledDetails(
                 startDate.atStartOfDay(), endDate.plusDays(1).atStartOfDay());
+    }
+
+    public Page<DispatchedItem> dispatchedPage(
+            LocalDate startDate, LocalDate endDate, int limit, long offset) {
+        validateRange(startDate, endDate);
+        var start = startDate.atStartOfDay();
+        var endExclusive = endDate.plusDays(1).atStartOfDay();
+        return new Page<>(
+                shipments.dispatchedDetails(start, endExclusive, limit, offset),
+                shipments.countDispatched(start, endExclusive));
+    }
+
+    public Page<CancelledItem> cancelledPage(
+            LocalDate startDate, LocalDate endDate, int limit, long offset) {
+        validateRange(startDate, endDate);
+        var start = startDate.atStartOfDay();
+        var endExclusive = endDate.plusDays(1).atStartOfDay();
+        return new Page<>(
+                shipments.cancelledDetails(start, endExclusive, limit, offset),
+                shipments.countCancelled(start, endExclusive));
     }
 
     private static void validateRange(LocalDate startDate, LocalDate endDate) {

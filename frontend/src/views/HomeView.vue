@@ -17,6 +17,7 @@ import { account } from '../stores/session'
       <RouterLink to="/staff/returns">办理退件</RouterLink>
       <RouterLink to="/staff/records">查找收件与退件记录</RouterLink>
       <RouterLink to="/staff/shipments">寄件办理</RouterLink>
+      <RouterLink to="/staff/statistics">查看业务统计</RouterLink>
     </nav>
   </section>
 </template>

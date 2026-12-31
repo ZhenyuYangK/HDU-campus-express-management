@@ -2,7 +2,7 @@
 
 ## 当前范围
 
-本文件与`openapi.yaml`共同定义前后端公共协议，是项目工程约定。REQ-001～004业务端点已登记为任务分支草案。[项目计划书](../management/plans/project-plan.md)已确认学生、工作人员、管理员三类角色及业务范围，已确认的业务规则见[业务决策记录](../management/decisions.md)及[共享数据定义](../requirements/data-analysis/shared-data-dictionary.md)，具体权限映射、路径和数据字段在需求与设计阶段登记。取件采用学生自助核验、系统确认出库，执行[ADR-005](../management/decisions.md#adr-005跨文档分工统一与自助取件确认)。
+本文件与`openapi.yaml`共同定义前后端公共协议，是项目工程约定。REQ-001～005业务端点已登记为任务分支草案。[项目计划书](../management/plans/project-plan.md)已确认学生、工作人员、管理员三类角色及业务范围，已确认的业务规则见[业务决策记录](../management/decisions.md)及[共享数据定义](../requirements/data-analysis/shared-data-dictionary.md)，具体权限映射、路径和数据字段在需求与设计阶段登记。取件采用学生自助核验、系统确认出库，执行[ADR-005](../management/decisions.md#adr-005跨文档分工统一与自助取件确认)。
 
 OpenAPI是接口结构的唯一维护入口；本文件解释协作规则。两者发生冲突时必须一起修正，不允许前端、后端各维护一套不同定义。
 
@@ -111,6 +111,7 @@ GET读取资源，POST创建资源或执行已确认的业务动作，PUT完整�
 | REQ-002 | 见下方REQ-002接口草案 | 工作人员办理，管理员只读 | 任奕阳 | 任奕阳 | 张海睿统筹 | 草案 |
 | REQ-003 | 见下方REQ-003接口草案 | 学生本人 | 张海睿 | 张海睿 | 张海睿统筹 | 草案 |
 | REQ-004 | 见下方REQ-004接口草案 | 按操作登记（学生/工作人员/管理员只读） | 沈翔宇 | 沈翔宇 | 张海睿统筹 | 草案 |
+| REQ-005 | 见下方REQ-005接口草案 | 管理员和工作人员 | 戴靖桓 | 戴靖桓 | 张海睿统筹 | 草案（已实现，待联合评审） |
 
 模块负责人已在[团队分工表](../management/team.md)确认：REQ-001杨振煜、REQ-002任奕阳、REQ-003张海睿、REQ-004沈翔宇、REQ-005戴靖桓。每人承担本模块的前后端实现与模块测试，张海睿负责系统测试统筹。表中“待登记”仅表示具体端点尚未登记，不表示模块无人负责。
 
@@ -212,3 +213,20 @@ UI-003-01～05直接核验时提交submissionId（每次办理生成UUID，结�
 - 列表查询支持单选`shipmentStatus`、成对`submittedFrom`/`submittedTo`（UTC+08:00自然日含首尾）、`keyword`（去空白≤50字符，匹配申请编号或运单号）、`page`（默认1）与`size`（默认20，1～100）。
 - 学生仅可查本人申请，访问他人详情返回403且不泄露任何字段。工作人员与管理员列表脱敏联系人姓名与手机号且不返回收件详细地址；管理员详情继续脱敏且不返回详细地址与敏感字段更正原值；学生本人详情返回六项完整资料，但隐藏敏感字段更正原值；工作人员办理详情返回完整六项与历次字段新旧值对照。
 - 受理、寄出、取消、更正均在事务内行锁核对当前状态，互斥并发仅先提交者生效，后到者返回409并由前端刷新最新详情；同受理人、同公司同运单号寄出或同方式取消的重复请求返回原结果。快递公司引用通过`CompanyReferenceSource(OUTBOUND)`和`fk_shipment_company`保护。
+
+## REQ-005业务统计接口草案（0.6.0-draft，待联合评审）
+
+2026-12-29按授权实现，戴靖桓主责，合并前由前后端、测试及REQ-002～004使用方复核。路径相对`/api/v1`，均须已改密有效会话；管理员和工作人员可访问，学生返回403。统计结果、查询条件与核对结果不落库。
+
+| 功能 | 方法与路径 | operationId | 用途 |
+| --- | --- | --- | --- |
+| FUNC-005-01～10 | `GET /statistics` | `getStatisticSummary` | 查询七项指标汇总、期间、查询时刻、生成时刻与来源失败标记 |
+| FUNC-005-03～09 | `GET /statistics/details` | `getStatisticDetails` | 分页查询单项指标的来源明细 |
+| FUNC-005-11 | `POST /statistics/reconciliation-checks` | `checkStatistic` | 按原统计期间重算系统值并与实际值核对，结果不保存 |
+
+- `from`与`to`必填，纯日期`YYYY-MM-DD`，按UTC+08:00自然日含起止两日读取`[from 00:00:00, to次日 00:00:00)`；`from`晚于`to`、缺少日期或格式错误返回400。当前待取量为查询时刻存量，不使用统计期间，但明细接口仍要求成对日期以保持页面状态一致。
+- 七项指标按`statistic_indicator.sort_no`固定顺序返回：期间入库量、期间取件量、当前待取量、期间寄出量、期间有效拒收量、期间退件完成量、期间寄件取消量。指标代码为`PERIOD_INBOUND`、`PERIOD_PICKUP`、`CURRENT_PENDING_PICKUP`、`PERIOD_DISPATCH`、`PERIOD_EFFECTIVE_REFUSAL`、`PERIOD_RETURN_COMPLETED`、`PERIOD_SHIPMENT_CANCEL`。
+- 来源读取成功且匹配零条时`value`为0；单个来源失败时，其覆盖指标`value`为null、`available`为false，`failedSources`列出`REQ-002`、`REQ-003`或`REQ-004`，`complete`为false，其余指标照常返回。三个来源全部失败返回500。
+- 明细只返回记录编号、运单号、事件类型、事件时间、状态和公司编号与名称，不返回收件人姓名、手机号、详细地址或敏感更正原值；响应同时给出`queriedAt`与`generatedAt`。事件类型为`INBOUND`、`PICKUP_COMPLETED`、`PENDING_PICKUP`、`DISPATCHED`、`REFUSAL_SUBMITTED`、`RETURN_COMPLETED`、`CANCELLED`，已取消寄件无运单号时`trackingNo`为null。分页`page`从1开始、`size`默认20且范围1～100。
+- 核对请求提交`indicatorCode`、`from`、`to`和`actualValue`；系统值按当前业务记录重算，`difference`为实际值减系统值。来源失败时`systemValue`与`difference`为null。页面将七项指标放在同一张核对表内，对填写了实际值的指标逐项调用本端点；差异说明只在当前页面保留。差异处理交来源模块按权限核对更正，统计模块不直接改写业务记录；差异记录数据项尚未登记，故不建差异表、不保存核对历史。
+- 来源只读入口为REQ-002的`InboundStatistics`、REQ-003的`StudentStatistics`、REQ-004的`ShipmentStatistics`。`StudentStatistics`为本轮新增，待张海睿评审；REQ-002/004沿用各自已实现的统计只读服务。
