@@ -1282,7 +1282,7 @@ paths:
       - in: query
         name: keyword
         required: false
-        description: 去首尾空白后最多50个字符，按字面匹配运单号、收件人姓名或收件手机号。
+        description: 去首尾空白后最多50个字符，按字面匹配运单号、收件人姓名或收件手机号。完整TJ编号还会精确匹配退件编号，前缀忽略大小写。
         schema:
           type: string
           maxLength: 50
@@ -1313,6 +1313,7 @@ paths:
           - 人工异常
       - in: query
         name: timeField
+        description: 选择日期筛选字段。completedAt同时按完成时间倒序，未完成置后，同值及默认按到站时间和内部ID倒序。pendingOnly优先按到站时间及内部ID升序。
         required: false
         schema:
           type: string
@@ -1350,8 +1351,9 @@ paths:
       tags:
       - REQ-002
       operationId: getInbound
-      summary: 按角色读取记录详情
+      summary: 按入库编号或退件编号读取关联的入库详情
       x-functions:
+      - FUNC-002-04
       - FUNC-002-05
       x-roles:
       - staff
@@ -1366,7 +1368,7 @@ paths:
         required: true
         schema:
           type: string
-          pattern: ^RK[0-9]{14}$
+          pattern: '^(RK|TJ)[0-9]{14}$'
       responses:
         '200':
           description: 成功。
@@ -2483,6 +2485,10 @@ components:
           $ref: '#/components/schemas/AccountId'
         maskedName:
           type: string
+        maskedBoundPhone:
+          type: string
+          description: 仅按学号核对补关联且号码相同时返回脱敏绑定号码。
+          pattern: '^[0-9]{3}[*]{4}[0-9]{4}$'
         version:
           type: integer
           minimum: 0
@@ -2820,6 +2826,18 @@ components:
           format: date-time
         linkedBy:
           type: string
+        linkHistory:
+          type: array
+          description: 仅工作人员可见，按办理版本升序列出入库匹配及人工补关联回执。手机号更正另见corrections。
+          items:
+            type: object
+            additionalProperties: false
+            required: [method, linkStatus, operator, eventTime]
+            properties:
+              method: {type: string, enum: [自动匹配, 人工补关联]}
+              linkStatus: {type: string, enum: [待关联, 已关联]}
+              operator: {type: string}
+              eventTime: {type: string, format: date-time}
         corrections:
           type: array
           items:

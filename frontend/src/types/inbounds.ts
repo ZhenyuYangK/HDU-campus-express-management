@@ -47,6 +47,12 @@ export interface Detail {
   linkMethod?: string
   linkedAt?: string
   linkedBy?: string
+  linkHistory?: {
+    method: '自动匹配' | '人工补关联'
+    linkStatus: Parcel['linkStatus']
+    operator: string
+    eventTime: string
+  }[]
   pickedUpAt?: string
   studentHistoryAvailable: boolean
   refusals?: {
@@ -59,7 +65,7 @@ export interface Detail {
   }[]
 }
 export type Page = { items: Parcel[]; page: number; size: number; total: number }
-export type Candidate = { matched: boolean; accountId?: string; maskedName?: string; version: number }
+export type Candidate = { matched: boolean; accountId?: string; maskedName?: string; maskedBoundPhone?: string; version: number }
 export type Receipt = Pick<Parcel, 'inboundNo' | 'version' | 'packageStatus' | 'linkStatus'> & {
   returnNo?: string; pickupCode?: string; locationCode?: string; changed: boolean; eventTime: string
 }

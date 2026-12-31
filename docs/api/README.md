@@ -159,7 +159,7 @@ Cookie名为`EXPRESS_SESSION`，HttpOnly，默认SameSite=Lax。刷新通过当�
 | 01 | `GET /inbounds/check` | `checkInbound` | 核对未办结同号记录和最近办结候选 |
 | 01 | `POST /inbounds` | `registerInbound` | 登记入库或确认重新入库 |
 | 05 | `GET /inbounds` | `listInbounds` | 查询记录、待关联清单或退件工作台 |
-| 05 | `GET /inbounds/{inboundNo}` | `getInbound` | 按角色读取记录详情 |
+| 04、05 | `GET /inbounds/{inboundNo}` | `getInbound` | 按RK或TJ编号读取同一入库详情，按角色控制可见字段 |
 | 01 | `POST /inbounds/{inboundNo}/duplicate-confirmations` | `confirmDuplicate` | 记录核对结论，两种结论均不新增入库 |
 | 02 | `POST /inbounds/{inboundNo}/candidate` | `previewStudent` | 按学号核对补关联或按新手机号预览归属，二选一 |
 | 02 | `POST /inbounds/{inboundNo}/link` | `linkStudent` | 人工补关联 |
@@ -171,8 +171,9 @@ Cookie名为`EXPRESS_SESSION`，HttpOnly，默认SameSite=Lax。刷新通过当�
 
 - 写入时每次业务提交由客户端生成submissionId，双击和超时重试沿用同一标识。相同操作、办理人、标识与内容返回首次结果和200，内容或目标变化返回409。X-Request-Id只追踪请求。首次创建返回201，补关联、完成及无变化返回200。发生409后重新查询详情，失败响应data为null。
 - 入库示例为`{"submissionId":"demo1","companyId":"1","trackingNo":"ab-001","receiverName":"示例","receiverPhone":"13800000000","locationCode":"A-1"}`。查重成功返回200，命中未办结项时返回open，直接重复入库返回409。查重确认接受false。重新入库须传previousInboundNo及sameParcel=true，先前记录必须是同一实物包裹上一次已办结、未被后续入库引用的记录。查重默认提示最近一笔，若同公司同号曾用于不同包裹，工作人员可按入库编号读取并核对较早的独立记录。保存时复核公司、规范化运单、办结状态和引用情况，冲突返回409。首次登记省略这两项。
-- 查询按到站时间、内部ID倒序。pendingOnly=true只查待取且待关联，改按升序。日期成对输入，UTC+08:00自然日含首尾，按timeField选择到站、开始或完成时间。关键词去首尾空白后最多50个字符，超长返回400。按字面模糊匹配运单、姓名或电话，%和_不作为通配符。清单及管理员详情脱敏。未接入REQ-003时studentHistoryAvailable=false，不将缺失的学生历史当作已核实的空结果。
+- 查询默认按到站时间、内部ID倒序。timeField=completedAt时按退件完成时间倒序，未完成排在最后，同一时间按到站时间、内部ID倒序。pendingOnly=true优先，只查待取且待关联，按到站时间、内部ID升序。日期成对输入，UTC+08:00自然日含首尾，按timeField选择到站、开始或完成时间。关键词去首尾空白后最多50个字符，超长返回400。按字面模糊匹配运单、姓名或电话，%和_不作为通配符。完整TJ编号额外精确匹配退件编号，忽略前缀大小写。详情读取支持RK和TJ，TJ先定位对应的入库记录。写入路径的编号类型不变。清单及管理员详情脱敏。未接入REQ-003时studentHistoryAvailable=false，不将缺失的学生历史当作已核实的空结果。
 - 补关联、更正、开始及完成退件带查询所得version。补关联按8位学号预览并confirmed=true，保存时复核绑定手机号。手机号更正先传receiverPhone预览，再提交expectedAccountId或NONE。未完成更正每次传field、value及reason，已完成只传note和reason及公共提交字段。空串仅允许用于清除非必填原因说明。要更正为其他原因且当前无说明时，先补reasonDetail，再用最新version更正returnReason。无变化不新增留痕。详细白名单及状态见[实施方案](../design/detail/任奕阳_REQ-002/README.md#req-002编码实施方案)。
+- 工作人员按学号核对且号码一致时，候选返回脱敏姓名和脱敏绑定号码maskedBoundPhone。按手机号预览更正不返回绑定号码。工作人员详情的linkHistory按版本列出入库自动匹配结果及历次人工补关联的状态、时间和操作人，来源为已提交的入库及补关联回执。手机号更正继续查corrections。管理员不返回linkHistory。
 - 原手机号预览与无变化保存使用同一归属。账号换绑或号码重新分配后，已关联包裹仍返回原账号ID和脱敏姓名，待关联包裹仍返回matched=false。后建账号通过学号核对和补关联取得包裹。
 - 开始退件必须选择去向。学生拒收入口携带当前申请号，原因省略时默认学生拒收，人工异常必须明确原因且不得选学生拒收。选其他须有说明。继续办理读取原详情，完成须handedOver=true。缺少必要的拒收协作实现时返回500并中止事务。
 - 必填字段缺失、null、空白或非法格式返回400，非必填项未提供时省略。未登录401，越权403，目标缺失404，业务冲突409，内部异常500。验收对应详细设计T01～T22，重点检查同号并发、归属变更、退件撤回竞争和角色脱敏。

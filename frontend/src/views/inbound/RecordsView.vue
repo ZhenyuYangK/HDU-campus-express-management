@@ -22,6 +22,7 @@ const full = props.page === 'records' || props.page === 'corrections'
 const filters = computed(() => props.page === 'pending' ? { ...applied.value, pendingOnly: true } : applied.value)
 const queue = computed(() => ({ ...applied.value, packageStatus: manual.value ? 'PENDING_PICKUP' : 'REFUSED_PENDING_RETURN' }))
 const inProgress = computed(() => ({ ...applied.value, packageStatus: 'RETURNING' }))
+const searchReturn = computed(() => /^TJ[0-9]{14}$/i.test(applied.value.keyword || ''))
 const no = ref('')
 
 function query() {
@@ -36,8 +37,8 @@ function query() {
 }
 function locate() {
   const id = no.value.trim().toUpperCase()
-  if (!/^RK[0-9]{14}$/.test(id)) {
-    errors.value = { no: '请输入RK开头的16位入库编号' }
+  if (!/^(RK|TJ)[0-9]{14}$/.test(id)) {
+    errors.value = { no: '请输入RK或TJ开头的16位编号' }
     return
   }
   errors.value = {}
@@ -56,12 +57,13 @@ function open(target: Target) {
       <span v-if="account?.role === 'admin'" class="status-pill">管理员只读</span>
     </header>
     <form v-if="page === 'corrections'" class="panel locator" @submit.prevent="locate">
-      <FormField v-model="no" label="入库记录编号" :error="errors.no" />
+      <FormField v-model="no" label="入库或退件记录编号" hint="支持RK入库编号和TJ退件编号" :error="errors.no" />
       <button class="quiet">定位记录</button>
     </form>
     <form class="panel parcel-filters" novalidate @submit.prevent="query">
       <div class="parcel-grid">
-        <FormField v-model="draft.keyword" label="运单号、收件人或手机号" :error="errors.keyword" />
+        <FormField v-model="draft.keyword" label="运单号、收件人或手机号" :error="errors.keyword"
+          :hint="page === 'pending' ? undefined : '也可输入完整TJ退件编号'" />
         <template v-if="full">
           <ChoiceField v-model="draft.packageStatus" label="包裹状态" placeholder="全部状态">
             <option v-for="(label, key) in statuses" :key="key" :value="key">{{ label }}</option>
@@ -71,7 +73,7 @@ function open(target: Target) {
           <ChoiceField v-model="draft.timeField" label="日期类型" required-choice>
             <option value="arrivedAt">到站时间</option>
             <option value="startedAt">开始退件时间</option>
-            <option value="completedAt">退件完成时间</option>
+            <option value="completedAt">退件完成时间（倒序）</option>
           </ChoiceField>
         </template>
         <FormField v-model="draft.startDate" :label="full ? '开始日期' : '到站起始日期'" type="date" :error="errors.startDate" />
@@ -83,7 +85,9 @@ function open(target: Target) {
       </div>
     </form>
     <p v-if="notice" class="notice" role="status">{{ notice }}</p>
-    <template v-if="page === 'returns'">
+    <ParcelList v-if="page === 'returns' && searchReturn" title="退件进度" mode="detail"
+      :filters="filters" :revision="revision" @open="open" />
+    <template v-else-if="page === 'returns'">
       <div class="parcel-tabs">
         <button :aria-pressed="!manual" @click="manual = false">学生拒收</button>
         <button :aria-pressed="manual" @click="manual = true">人工发起</button>

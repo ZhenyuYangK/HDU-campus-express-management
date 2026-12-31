@@ -12,7 +12,10 @@ public final class InboundResponses {
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record CandidateResult(
-            boolean matched, String accountId, String maskedName, long version) {}
+            boolean matched, String accountId, String maskedName, String maskedBoundPhone, long version) {}
+
+    public record LinkEvent(
+            String method, String linkStatus, String operator, OffsetDateTime eventTime) {}
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record Receipt(
@@ -92,6 +95,7 @@ public final class InboundResponses {
             String linkMethod,
             OffsetDateTime linkedAt,
             String linkedBy,
+            List<LinkEvent> linkHistory,
             List<History> corrections,
             List<Refusal> refusals,
             OffsetDateTime pickedUpAt,

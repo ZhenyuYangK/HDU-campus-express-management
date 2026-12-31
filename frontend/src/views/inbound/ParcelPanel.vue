@@ -94,6 +94,7 @@ onMounted(load)
         </dl>
       </template>
       <ParcelForm v-if="staff && mode !== 'detail'" :key="mode" :mode="mode" :detail="detail" :done="done"
+        :return-target="target.no.startsWith('TJ')"
         @busy="saving = $event" @changed="reloadDetail($event, true)" @stale="reloadDetail($event, false)"
         @reload="change('detail'); load()" @change="change" />
       <div v-else-if="staff" class="actions">
@@ -102,6 +103,15 @@ onMounted(load)
         <button v-if="canStart" class="primary" @click="change('start')">{{ pending ? '人工退件' : '开始退件' }}</button>
         <button v-if="status === 'RETURNING'" class="primary" @click="change('finish')">完成登记</button>
       </div>
+      <section v-if="staff && mode === 'detail'" class="parcel-history" aria-label="关联历史">
+        <h2>关联历史</h2>
+        <p v-if="!detail.linkHistory?.length">暂无入库匹配或补关联回执。</p>
+        <article v-for="(event, i) in detail.linkHistory" :key="i">
+          <strong>{{ event.method }} · {{ event.linkStatus }}</strong>
+          <p>{{ shanghai(event.eventTime) }} · {{ event.operator }}</p>
+        </article>
+        <p v-if="detail.corrections.some(item => item.field === 'receiverPhone')">手机号更正及归属变化见更正留痕。</p>
+      </section>
       <section v-if="mode === 'detail'" class="parcel-history">
         <h2>取件与拒收</h2>
         <p v-if="!detail.studentHistoryAvailable">暂时无法读取学生取件与拒收记录。</p>

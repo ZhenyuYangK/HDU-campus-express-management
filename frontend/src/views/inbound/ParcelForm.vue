@@ -7,7 +7,7 @@ import { ApiError } from '../../api/http'
 import { shanghai, useParcelAction } from '../../composables/useParcelAction'
 import { destinations, fieldLabels, reasons, type Candidate, type Correction, type Detail, type EditField, type Mode, type Receipt } from '../../types/inbounds'
 
-const props = defineProps<{ mode: Exclude<Mode, 'detail'>; detail: Detail; done: boolean }>()
+const props = defineProps<{ mode: Exclude<Mode, 'detail'>; detail: Detail; done: boolean; returnTarget: boolean }>()
 const emit = defineEmits<{ changed: [message: string]; busy: [value: boolean]; reload: []; stale: [message: string]; change: [mode: Mode] }>()
 const { busy, fields, error, clear, run, submit, retry, conflict } = useParcelAction()
 const row = props.detail.record
@@ -27,9 +27,9 @@ const other = ref('')
 const destination = ref('')
 const cause = ref('')
 const note = ref('')
-const object = ref('入库记录')
+const object = ref(props.returnTarget && ret ? '退件记录' : '入库记录')
 const forReturn = computed(() => object.value === '退件记录')
-const field = ref<EditField>('receiverName')
+const field = ref<EditField>(forReturn.value ? 'returnReason' : 'receiverName')
 const value = ref('')
 const locations = ref<string[]>([])
 const inboundFields: EditField[] = ['receiverName', 'receiverPhone', 'trackingNo', 'locationCode']
@@ -152,7 +152,9 @@ function save() {
     <fieldset class="parcel-fields" :disabled="busy || !!retry || !!conflict">
       <template v-if="mode === 'link'">
         <FormField v-model="studentNo" label="学生学号" inputmode="numeric" :error="fields.studentNo" />
-        <p v-if="preview" class="notice" role="status">绑定手机号一致。请核对学生姓名 {{ preview.maskedName }} 和学号 {{ studentNo }}。</p>
+        <p v-if="preview" class="notice" role="status">
+          绑定手机号一致。学生姓名 {{ preview.maskedName }}，学号 {{ studentNo }}，绑定手机号 {{ preview.maskedBoundPhone }}。
+        </p>
       </template>
       <template v-else-if="mode === 'start' && !blocked">
         <p class="notice">
