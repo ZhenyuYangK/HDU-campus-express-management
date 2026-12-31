@@ -1468,6 +1468,7 @@ paths:
       - REQ-002
       operationId: previewStudent
       summary: 按学号核对补关联或按新手机号预览归属，二选一
+      description: 收件手机号与原记录相同时返回现有归属，待关联仍返回matched=false。仅更换收件手机号时按新号码重新匹配。
       x-functions:
       - FUNC-002-02
       x-roles:

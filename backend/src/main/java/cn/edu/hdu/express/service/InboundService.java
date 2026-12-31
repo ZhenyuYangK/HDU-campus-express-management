@@ -65,7 +65,7 @@ public class InboundService {
 
     private static void version(Parcel p, Long expected) {
         if (expected == null || expected < 0) throw invalid("version", "请提供有效记录版本");
-        if (expected != p.row().version()) throw conflict("记录发生变化，请刷新");
+        if (expected != p.row().version()) throw conflict("记录已变化，请重新核对。");
     }
 
     private static void requireStatus(Parcel p, String status) {
@@ -276,9 +276,13 @@ public class InboundService {
         } else {
             if (!Set.of("PENDING_PICKUP", "REFUSED_PENDING_RETURN")
                     .contains(p.row().packageStatus())) throw conflict("当前状态禁止更正手机号");
-            student =
-                    records.student(
-                            Inputs.phone(input.receiverPhone(), "receiverPhone"), true, false);
+            String phone = Inputs.phone(input.receiverPhone(), "receiverPhone");
+            // 原号保存不会重算归属，预览也不能把换绑后的新持有人当作包裹归属人。
+            if (phone.equals(p.row().receiverPhone())) {
+                student = p.studentNo() == null ? null : records.student(p.studentNo(), false, false);
+            } else {
+                student = records.student(phone, true, false);
+            }
             if (student == null && "REFUSED_PENDING_RETURN".equals(p.row().packageStatus()))
                 throw conflict("拒收待退件时新号码必须匹配学生");
         }

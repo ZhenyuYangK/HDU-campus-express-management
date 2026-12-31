@@ -7,7 +7,7 @@ import { useAction } from './useAction'
 export function useParcelAction() {
   const action = useAction()
   const retry = ref<(() => void) | null>(null)
-  const conflict = ref(false)
+  const conflict = ref('')
 
   function submit(send: (id: string) => Promise<Receipt>, saved: (receipt: Receipt) => void) {
     const id = crypto.randomUUID()
@@ -22,7 +22,7 @@ export function useParcelAction() {
           return
         }
         retry.value = null
-        conflict.value = err.status === 409
+        if (err.status === 409) conflict.value = err.message
         throw err
       }
       retry.value = null
