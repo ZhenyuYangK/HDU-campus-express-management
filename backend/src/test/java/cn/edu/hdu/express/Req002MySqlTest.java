@@ -21,11 +21,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
+import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -50,7 +52,7 @@ class Req002MySqlTest {
 
     @LocalServerPort int port;
     @Autowired JdbcTemplate db;
-    @Autowired InboundRepository repository;
+    @MockitoSpyBean InboundRepository repository;
     @Autowired InboundStatistics stats;
     @Autowired ParcelOperations operations;
     @Autowired TransactionTemplate transactions;
@@ -86,7 +88,10 @@ class Req002MySqlTest {
         other = login("staff002");
         admin = login("admin001");
         student = login("00100001");
-        assertThat(send(staff, "/inbounds", null, 200).path("total").asInt()).isZero();
+        var empty = send(staff, "/inbounds", null, 200);
+        assertThat(empty.path("total").asInt(-1)).isZero();
+        assertThat(empty.path("items").isArray()).isTrue();
+        assertThat(empty.path("items").size()).isZero();
     }
 
     @BeforeEach
@@ -164,6 +169,107 @@ class Req002MySqlTest {
                         "面单复核"));
     }
 
+
+    @Test
+    void ambiguousMatchAndLookupFailure() throws Exception {
+        // Real accounts have unique phones. Exercise the defensive branch with two JDBC rows.
+        var source = mock(JdbcTemplate.class);
+        var phone = "13971000001";
+        when(source.query(anyString(), org.mockito.ArgumentMatchers.<RowMapper<InboundRepository.Student>>any(),
+                eq(phone))).thenReturn(List.of(
+                        new InboundRepository.Student("1", "甲", phone),
+                        new InboundRepository.Student("2", "乙", phone)));
+        var lookup = new InboundRepository(source);
+        doAnswer(call -> lookup.student(phone, true, true))
+                .when(repository).student(phone, true, true);
+        String path = create("AMBIGUOUS", phone);
+        verify(source).query(anyString(), org.mockito.ArgumentMatchers.<RowMapper<InboundRepository.Student>>any(),
+                eq(phone));
+        var detail = send(staff, path, null, 200);
+        assertThat(detail.at("/record/linkStatus").asText()).isEqualTo("待关联");
+        assertThat(detail.has("studentNo")).isFalse();
+
+        doThrow(new IllegalStateException("student lookup failed")).doCallRealMethod()
+                .when(repository).student(A, true, true);
+        var request = form("LOOKUP-FAIL", A);
+        send(staff, "/inbounds", request, 500);
+        assertThat(send(staff, "/inbounds?keyword=LOOKUP-FAIL", null, 200).path("total").asInt(-1)).isZero();
+        assertThat(send(staff, "/inbounds", request, 201).path("linkStatus").asText()).isEqualTo("已关联");
+    }
+
+    @Test
+    void failureBeforeCommitDoesNotLeaveReceipt() throws Exception {
+        var request = form("COMMIT-FAIL", A);
+        var key = request.get("submissionId").toString();
+        doAnswer(call -> {
+            call.callRealMethod();
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void beforeCommit(boolean readOnly) {
+                    throw new IllegalStateException("injected before commit");
+                }
+            });
+            return null;
+        }).doCallRealMethod().when(repository).save(anyString(), eq("register"), eq(key), anyString());
+        send(staff, "/inbounds", request, 500);
+        assertThat(db.queryForObject("SELECT COUNT(*) FROM inbound_record WHERE tracking_no='COMMIT-FAIL'",
+                Integer.class)).isZero();
+        assertThat(db.queryForObject("SELECT COUNT(*) FROM inbound_submission WHERE submission_id=?",
+                Integer.class, key)).isZero();
+        var receipt = send(staff, "/inbounds", request, 201);
+        assertThat(send(staff, "/inbounds", request, 200)).isEqualTo(receipt);
+    }
+
+    @Test
+    void listFailureAndFilterBoundaries() throws Exception {
+        var path = create("Q".repeat(30), A);
+        var item = send(staff, path, null, 200);
+        assertThat(item.path("operator").asText()).isEqualTo("staff001");
+        assertThat(item.at("/record/packageStatus").asText()).isEqualTo("PENDING_PICKUP");
+        assertThat(item.at("/record/arrivedAt").asText()).endsWith("+08:00");
+        assertThat(item.at("/record/returnInfo").isMissingNode()).isTrue();
+        doThrow(new IllegalStateException("list read failed")).doCallRealMethod()
+                .when(repository).search(any());
+        String query = "/inbounds?keyword=" + "Q".repeat(30) + "&size=100";
+        send(staff, query, null, 500);
+        assertThat(send(staff, query, null, 200).path("total").asInt()).isOne();
+        for (String filter : List.of("page=0", "size=0", "startDate=2026-12-31&endDate=2026-12-30"))
+            send(staff, "/inbounds?" + filter, null, 400);
+        send(staff, "/inbounds", form("Q".repeat(31), A), 400);
+        var invalid = form("BAD-LOCATION", A);
+        invalid.put("locationCode", "A-7");
+        send(staff, "/inbounds", invalid, 400);
+        assertThat(db.queryForObject(
+                "SELECT COUNT(*) FROM inbound_record WHERE tracking_no IN (?,?)",
+                Integer.class, "Q".repeat(31), "BAD-LOCATION")).isZero();
+        assertThat(send(staff, path, null, 200)).isEqualTo(item);
+    }
+
+    @Test
+    void linkAndReturnPreconditions() throws Exception {
+        String linked = create("ALREADY-LINKED", A);
+        String pending = create("RETURN-ONLY", "13971000002");
+        var link = Map.of("submissionId", "link-pre", "version", 0,
+                "confirmed", true, "studentNo", "00100001");
+        send(staff, linked + "/link", link, 409);
+        var start = new HashMap<String, Object>(Map.of(
+                "submissionId", "missing-destination", "version", 0, "returnReason", "包装破损"));
+        send(staff, pending + "/returns", start, 400);
+        start.put("returnDestination", "退回寄件人");
+        start.put("returnReason", "学生拒收");
+        send(staff, pending + "/returns", start, 400);
+        assertThat(send(staff, pending, null, 200).at("/record/returnInfo").isMissingNode()).isTrue();
+        start.put("returnReason", "包装破损");
+        send(admin, pending + "/returns", start, 403);
+        send(staff, pending + "/returns", start, 201);
+        var retry = new HashMap<String, Object>(link);
+        retry.put("version", 1);
+        send(staff, pending + "/link", retry, 409);
+        var result = send(staff, pending, null, 200);
+        assertThat(result.at("/record/linkStatus").asText()).isEqualTo("待关联");
+        assertThat(result.at("/record/returnInfo/refusalRequestNo").isMissingNode()).isTrue();
+        assertThat(result.at("/record/returnInfo/returnSource").asText()).isEqualTo("人工异常");
+    }
 
     @Test
     void unicodeAndLiteralKeywordSearch() throws Exception {
@@ -618,6 +724,34 @@ class Req002MySqlTest {
                         + " tracking_no=?",
                 tracking);
         return path;
+    }
+
+    @Test
+    void unchangedPhonePreviewFollowsExistingLinkEvenAfterReassignment() throws Exception {
+        String linked = create("ORIGINAL-OWNER", A);
+        String pending = create("LATE-OWNER", "13970000001");
+        String originalId = db.queryForObject(
+                "SELECT account_id FROM account WHERE account_no='00100001'", String.class);
+        db.update("UPDATE account SET bound_phone='13970000001' WHERE account_no='00100001'");
+        try {
+            var late = send(staff, pending + "/candidate", Map.of("receiverPhone", "13970000001"), 200);
+            assertThat(late.path("matched").asBoolean()).isFalse();
+            assertThat(late.has("accountId")).isFalse();
+            db.update("UPDATE account SET bound_phone=? WHERE account_no='00100002'", A);
+            var current = send(staff, linked + "/candidate", Map.of("receiverPhone", A), 200);
+            assertThat(current.path("accountId").asText()).isEqualTo(originalId);
+            assertThat(current.path("maskedName").asText()).isEqualTo("样*");
+            var edit = change("receiverPhone", A, 0);
+            edit.put("expectedAccountId", originalId);
+            assertThat(send(staff, linked + "/corrections", edit, 200).get("changed").asBoolean()).isFalse();
+            var detail = send(staff, linked, null, 200);
+            assertThat(detail.at("/record/version").asLong()).isZero();
+            assertThat(detail.path("studentNo").asText()).isEqualTo("00100001");
+            assertThat(detail.path("corrections").size()).isZero();
+        } finally {
+            db.update("UPDATE account SET bound_phone=? WHERE account_no='00100002'", B);
+            db.update("UPDATE account SET bound_phone=? WHERE account_no='00100001'", A);
+        }
     }
 
     @Test

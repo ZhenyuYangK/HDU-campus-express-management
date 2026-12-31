@@ -53,6 +53,8 @@
 
 | 日期 | 关联任务 | 关键进展 |
 | --- | --- | --- |
+| 2026-12-30 | TASK-013、014 | REQ-002[测试用例与BUG清单](../testing/cases/outputs/01a2c6f6-0b79-7f33-8432-d66a42f90547/REQ-002_测试用例与BUG清单.xlsx)共52行已执行场景，8项历史缺陷复测通过。[系统测试](../testing/reports/req-002.md#2026-12-30系统测试)中REQ-002共22组、REQ-003关联回归9组及两套Edge脚本通过。[覆盖复核](../testing/reports/req-002-coverage.md)发现29条考核要素中18条部分覆盖、1条缺项。待任奕阳补测，张海睿汇总CR-09。 |
+| 2026-12-30 | TASK-003、010～014 | [REQ-002跨模块联调](../testing/reports/req-002.md#2026-12-30跨模块联调)基于main的ce2e038修复撤回冲突后详情未更新、原手机号预览与保存归属不一致。REQ-001～004共39组后端测试、3套Edge脚本及Node22构建通过。另在REQ-005分支70e4117的临时副本通过5组统计测试，V6升级V7后核对同批4件包裹的5项统计及明细。统计分支合入后复跑，接口和迁移待联合评审。 |
 | 2026-12-24 | TASK-003、007、010～014 | 完成REQ-004寄件与取消模块前后端、V6迁移（`shipment_no_seq`、`shipment_application`、`shipment_correction`、`shipment_correction_item`）、8项接口草案（`0.5.0-draft`）、`OutboundCompanySource`与`ShipmentStatistics`实现，并同步更新`Req001MySqlTest`以接入真实寄件引用检查。[验证记录](../testing/reports/req-004.md)显示：本机MySQL8.0.37（3307）上V1～V6迁移成功，REQ-004的6组及REQ-003的9组后端集成测试通过，OpenAPI（42个`operationId`、528处引用）与前端`vue-tsc`/Vite构建通过，本机启动后端（8080）与前端（5173）后三角色Edge联调脚本通过。待办：Docker/MySQL8.4环境下复跑REQ-001～004全量回归，接口与V6迁移待联合评审，REQ-005统计联调待推进。 |
 | 2026-12-24 | TASK-003、007、010～014 | REQ-003合入main的d437d95，保留双方进度和REQ-002历史记录核对、打印复核等修复。[同步后回归](../testing/reports/req-003.md)中三个模块共32组后端测试、Node22构建和三套Edge脚本通过。接口及迁移仍待联合评审。 |
 | 2026-12-24 | TASK-004、009、012 | REQ-003分支本机启动复核，使用独立MySQL8.0.44测试库（34303）、Java21后端（18080）和Node24前端（15173）。V1～V5成功，前端首页HTTP 200，Actuator为UP，学生登录及本人包裹查询均返回200。未执行Compose启动，默认3306端口已占用。 |
