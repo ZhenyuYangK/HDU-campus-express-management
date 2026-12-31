@@ -29,7 +29,6 @@ const finish = version => data({ version, handedOver: true })
 const edit = (value = 'B-2', version = 0) => data({ field: 'locationCode', value, reason: '核对层位', version })
 const complete = ret => 'returns/' + ret.returnNo + '/completion'
 const passed = (id, result) => console.log(id, 'PASS', result)
-const gaps = []
 
 async function call(client, url, body, expected = 200) {
   const res = body ? await client.post(url, { data: body }) : await client.get(url)
@@ -351,12 +350,6 @@ async function queries() {
   passed('T40', '两角色三条件只命中 ' + p.inboundNo + '，单字姓名为*，缺起始日400，缺详情404')
 }
 
-// 对照功能表附加检查。把与当前接口草案的差异逐项输出，保留其他场景的执行结果。
-function observe(id, matches, message) {
-  if (!matches) gaps.push(id)
-  console.log(id, matches ? 'PASS' : 'GAP', message)
-}
-
 async function browserChecks() {
   const browser = await chromium.launch({ channel: 'msedge', headless: true })
   try {
@@ -373,7 +366,7 @@ async function browserChecks() {
       await dialog.waitFor({ state: 'hidden' })
     }
     async function locate(no) {
-      await label('入库记录编号').fill(no)
+      await label('入库或退件记录编号').fill(no)
       await btn('定位记录').click()
     }
     await page.goto('http://localhost:15173/login')
@@ -478,10 +471,11 @@ async function browserChecks() {
     await btn('确认补关联').click()
     await dialog.getByText('补关联成功。').waitFor()
     await dialog.getByText('人工补关联', { exact: true }).waitFor()
-    const history = await dialog.innerText()
-    const hasPhone = preview.includes('13970300' + run) || preview.includes('139****0' + run)
-    const hasHistory = /自动匹配|入库时待关联/.test(history)
-    observe('T46', hasPhone && hasHistory, '候选含号码 ' + hasPhone + '，含初始匹配历史 ' + hasHistory)
+    assert.ok(preview.includes('139****0' + run) && !preview.includes('13970300' + run))
+    const history = dialog.getByRole('region', { name: '关联历史' })
+    assert.deepEqual(await history.locator('strong').allTextContents(), ['自动匹配 · 待关联', '人工补关联 · 已关联'])
+    assert.equal(await history.getByText(/staff001/).count(), 2)
+    passed('T46', pending.inboundNo + ' 已核对脱敏绑定号码、初始待关联及人工补关联历史')
     await close()
     const latest = await read(pending)
     assert.equal(latest.studentNo, number)
@@ -516,26 +510,57 @@ async function browserChecks() {
     const r1 = await post(path(a) + '/returns', start(), 201)
     const r2 = await post(path(b) + '/returns', start(), 201)
     await search.fill(r2.returnNo)
-    const queryDone = page.waitForResponse(r => r.url().includes('keyword=' + r2.returnNo) &&
-      r.url().includes('packageStatus=RETURNING'))
     await btn('查询').click()
-    assert.equal((await queryDone).status(), 200)
+    const progress = page.getByRole('row').filter({ hasText: r2.returnNo })
+    await progress.getByText('退件中', { exact: true }).waitFor()
+    assert.ok((await progress.innerText()).includes(b.inboundNo))
     const byReturnNo = await list({ keyword: r2.returnNo })
+    assert.equal(byReturnNo.total, 1)
+    assert.equal(byReturnNo.items[0].inboundNo, b.inboundNo)
     await nav('记录更正')
-    await locate(r2.returnNo)
-    const rkOnly = page.getByText('请输入RK开头的16位入库编号')
-    await rkOnly.or(dialog).first().waitFor()
-    const located = await dialog.isVisible()
-    observe('T47', byReturnNo.items.some(i => i.inboundNo === b.inboundNo) && located,
-      r2.returnNo + ' 关键词命中' + byReturnNo.total + '，可定位 ' + located)
-    if (located) await close()
-    const later = await post(complete(r2), finish(1))
+    await locate(r2.returnNo.toLowerCase())
+    await dialog.getByText(b.inboundNo, { exact: true }).waitFor()
+    assert.equal(await label('更正对象').inputValue(), '退件记录')
+    assert.equal(await label('更正字段').inputValue(), 'returnReason')
+    await label('更正字段').selectOption('returnDestination')
+    await label('更正后的内容').selectOption('退回原快递公司')
+    await label('更正原因').fill('按退件编号复核')
+    await btn('保存更正').click()
+    await dialog.getByText('更正已保存。').waitFor()
+    await close()
+    const amended = await read(b)
+    assert.equal(amended.corrections[0].targetNo, r2.returnNo)
+    assert.equal(amended.record.returnInfo.returnDestination, '退回原快递公司')
+    const later = await post(complete(r2), finish(2))
     await new Promise(resolve => setTimeout(resolve, 1100))
     const last = await post(complete(r1), finish(1))
     assert.ok(last.eventTime > later.eventTime)
     const rows = await list({ keyword: prefix + 'TIME', timeField: 'completedAt', startDate: day, endDate: day })
     assert.equal(rows.total, 2)
-    observe('T48', rows.items[0].inboundNo === a.inboundNo, '最后完成' + a.inboundNo + '，首条' + rows.items[0].inboundNo)
+    assert.deepEqual(rows.items.map(item => item.inboundNo), [a.inboundNo, b.inboundNo])
+    await nav('退件办理')
+    await search.fill(r2.returnNo)
+    await btn('查询').click()
+    await progress.getByText('已退件', { exact: true }).waitFor()
+    await nav('记录更正')
+    await locate(r2.returnNo)
+    await btn('保存说明').waitFor()
+    assert.equal(await label('更正对象').inputValue(), '退件记录')
+    assert.equal(await label('更正字段').count(), 0)
+    await close()
+    passed('T47', r2.returnNo + ' 命中' + b.inboundNo + '，退件中更正去向，办结后仅可追加说明')
+    await search.fill(prefix + 'TIME')
+    await label('日期类型').selectOption('completedAt')
+    await label('开始日期').fill(day)
+    await label('结束日期').fill(day)
+    await btn('查询').click()
+    await page.getByText('共2条 · 第1页').waitFor()
+    await page.getByRole('columnheader', { name: '退件完成时间' }).waitFor()
+    const rendered = await page.locator('tbody tr').allInnerTexts()
+    assert.ok(rendered[0].includes(a.inboundNo) && rendered[1].includes(b.inboundNo))
+    assert.ok(rendered[0].includes(last.eventTime.slice(11, 19)))
+    passed('T48', a.inboundNo + ' ' + last.eventTime + ' 排在' + b.inboundNo + ' ' + later.eventTime + '之前')
+    await btn('重置').click()
     // 21件均有更正，跨页检查最早一件的两条留痕。
     const changed = []
     for (let i = 0; i <= 20; i++) {
@@ -571,10 +596,6 @@ try {
   await corrections()
   await queries()
   await browserChecks()
-  if (gaps.length) {
-    console.log('功能表差异', gaps.join(', '))
-    process.exitCode = 2
-  }
 } finally {
   await Promise.all(contexts.map(client => client.dispose()))
 }

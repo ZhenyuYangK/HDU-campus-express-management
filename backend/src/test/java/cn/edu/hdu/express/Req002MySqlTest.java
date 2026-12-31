@@ -948,4 +948,77 @@ class Req002MySqlTest {
         }
         assertThat(send(staff, path, null, 200)).isEqualTo(before);
     }
+
+    @Test
+    void linkReceiptHistorySurvivesCorrectionAndReplay() throws Exception {
+        String path = create("AUDIT-LINK", "13689000001");
+        db.update("""
+                INSERT INTO account(account_no,account_name,bound_phone,password_hash,role_code)
+                SELECT '00189123','核对员','13689000001',password_hash,'student'
+                FROM account WHERE account_no='00100001'
+                """);
+        var preview = send(other, path + "/candidate", Map.of("studentNo", "00189123"), 200);
+        assertThat(preview.required("maskedBoundPhone").asText()).isEqualTo("136****0001");
+        assertThat(preview.toString()).doesNotContain("13689000001");
+        var link = Map.of("submissionId", "link-t46", "version", 0,
+                "studentNo", "00189123", "confirmed", true);
+        var receipt = send(other, path + "/link", link, 200);
+        assertThat(send(other, path + "/link", link, 200)).isEqualTo(receipt);
+        var history = send(staff, path, null, 200).required("linkHistory");
+        assertThat(history.size()).isEqualTo(2);
+        assertThat(history.at("/0/linkStatus").asText()).isEqualTo("待关联");
+        assertThat(history.at("/0/operator").asText()).isEqualTo("staff001");
+        assertThat(history.at("/1/operator").asText()).isEqualTo("staff002");
+        assertThat(history.at("/1/eventTime")).isEqualTo(receipt.required("eventTime"));
+        var candidate = send(staff, path + "/candidate", Map.of("receiverPhone", B), 200);
+        assertThat(candidate.has("maskedBoundPhone")).isFalse();
+        var correction = change("receiverPhone", B, 1);
+        correction.put("expectedAccountId", candidate.required("accountId").asText());
+        send(staff, path + "/corrections", correction, 201);
+        var changed = send(staff, path, null, 200);
+        assertThat(changed.required("studentNo").asText()).isEqualTo("00100002");
+        assertThat(changed.required("linkHistory")).isEqualTo(history);
+        assertThat(send(admin, path, null, 200).has("linkHistory")).isFalse();
+    }
+
+    @Test
+    void returnLookupAndCompletionOrder() throws Exception {
+        String first = create("BYTIME-A", A);
+        String second = create("BYTIME-B", B);
+        String open = create("BYTIME-C", A);
+        closeManual(first);
+        closeManual(second);
+        String tj = send(staff, first, null, 200).at("/record/returnInfo/returnNo").asText();
+        assertThat(tj).matches("TJ[0-9]{14}");
+        send(null, "/inbounds/" + tj, null, 401);
+        send(student, "/inbounds/" + tj, null, 403);
+        send(staff, "/inbounds/TJ123", null, 400);
+        send(staff, "/inbounds/TJ20000101000000", null, 404);
+        db.update("""
+                UPDATE inbound_record i JOIN return_record r USING(inbound_id)
+                SET i.arrived_at='2024-01-01 12:00:00', r.started_at='2024-01-02 12:00:00',
+                    r.completed_at=IF(i.tracking_no='BYTIME-A','2024-01-04 12:00:00','2024-01-03 12:00:00')
+                WHERE i.tracking_no IN ('BYTIME-A','BYTIME-B')
+                """);
+        String query = "/inbounds?keyword=BYTIME-&size=1";
+        for (var user : List.of(staff, admin)) {
+            assertThat(send(user, "/inbounds/" + tj, null, 200)).isEqualTo(send(user, first, null, 200));
+            var found = send(user, "/inbounds?keyword=" + tj.toLowerCase(Locale.ROOT), null, 200);
+            assertThat(found.required("total").asInt()).isOne();
+            assertThat(found.at("/items/0/returnInfo/returnNo").asText()).isEqualTo(tj);
+            assertThat(send(user, query, null, 200).at("/items/0/trackingNo").asText()).isEqualTo("BYTIME-C");
+            int page = 0;
+            for (String path : List.of(first, second, open)) {
+                var rows = send(user, query + "&timeField=completedAt&page=" + ++page, null, 200);
+                assertThat(rows.required("total").asInt()).isEqualTo(3);
+                assertThat("/inbounds/" + rows.at("/items/0/inboundNo").asText()).isEqualTo(path);
+            }
+        }
+        db.update("""
+                UPDATE return_record r JOIN inbound_record i USING(inbound_id)
+                SET r.completed_at='2024-01-04 12:00:00' WHERE i.tracking_no='BYTIME-B'
+                """);
+        assertThat(send(staff, query + "&timeField=completedAt", null, 200)
+                .at("/items/0/trackingNo").asText()).isEqualTo("BYTIME-B");
+    }
 }
