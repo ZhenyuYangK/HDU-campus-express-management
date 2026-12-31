@@ -3,11 +3,12 @@ import { computed, onMounted, ref, watch } from 'vue'
 import FormField from '../../components/FormField.vue'
 import ChoiceField from './ChoiceField.vue'
 import { parcels } from '../../api/req002'
+import { ApiError } from '../../api/http'
 import { shanghai, useParcelAction } from '../../composables/useParcelAction'
 import { destinations, fieldLabels, reasons, type Candidate, type Correction, type Detail, type EditField, type Mode, type Receipt } from '../../types/inbounds'
 
 const props = defineProps<{ mode: Exclude<Mode, 'detail'>; detail: Detail; done: boolean }>()
-const emit = defineEmits<{ changed: [message: string]; busy: [value: boolean]; reload: []; stale: []; change: [mode: Mode] }>()
+const emit = defineEmits<{ changed: [message: string]; busy: [value: boolean]; reload: []; stale: [message: string]; change: [mode: Mode] }>()
 const { busy, fields, error, clear, run, submit, retry, conflict } = useParcelAction()
 const row = props.detail.record
 const ret = row.returnInfo
@@ -58,7 +59,7 @@ const label = computed(() => {
 })
 
 watch(busy, flag => emit('busy', flag), { flush: 'sync' })
-watch(conflict, stale => { if (stale) emit('stale') })
+watch(conflict, message => { if (message) emit('stale', message) })
 watch(object, () => { field.value = allowed.value[0]; clear() })
 watch(field, () => {
   value.value = ''
@@ -74,10 +75,19 @@ function loadLocations() {
 }
 function checkCandidate(link: boolean) {
   void run(async () => {
-    const candidate = await parcels.preview(no, link ? { studentNo: studentNo.value } : { receiverPhone: value.value })
+    let candidate: Candidate
+    try {
+      candidate = await parcels.preview(no, link ? { studentNo: studentNo.value } : { receiverPhone: value.value })
+    } catch (err) {
+      if (!(err instanceof ApiError) || err.status !== 409) throw err
+      // A phone mismatch is also a 409. Keep the form editable if the parcel is unchanged.
+      const latest = await parcels.detail(no)
+      if (latest.record.version === version) throw err
+      conflict.value = err.message
+      return
+    }
     if (candidate.version !== version) {
-      conflict.value = true
-      error.value = '记录已变化，请重新核对。'
+      conflict.value = '记录已变化，请重新核对。'
     } else if (candidate.matched && !candidate.accountId) {
       error.value = '无法核实匹配账号，请重新核对。'
     } else if (link && !candidate.matched) {
@@ -139,12 +149,16 @@ function save() {
 <template>
   <form novalidate @submit.prevent="save">
     <p v-if="blocked" class="error" role="alert">暂时无法核实当前拒收申请，请刷新后再办理。</p>
-    <fieldset class="parcel-fields" :disabled="busy || !!retry || conflict">
+    <fieldset class="parcel-fields" :disabled="busy || !!retry || !!conflict">
       <template v-if="mode === 'link'">
         <FormField v-model="studentNo" label="学生学号" inputmode="numeric" :error="fields.studentNo" />
         <p v-if="preview" class="notice" role="status">绑定手机号一致。请核对学生姓名 {{ preview.maskedName }} 和学号 {{ studentNo }}。</p>
       </template>
       <template v-else-if="mode === 'start' && !blocked">
+        <p class="notice">
+          请核对实物、收件信息和退件原因。信息不一致时，请先更正记录。
+          <button type="button" class="text-action" @click="emit('change', 'correct')">更正记录</button>
+        </p>
         <div v-if="refused && request" class="notice">
           <strong>拒收申请 {{ request.requestNo }}</strong>
           <div>{{ shanghai(request.requestedAt) }} {{ request.reason }}</div>

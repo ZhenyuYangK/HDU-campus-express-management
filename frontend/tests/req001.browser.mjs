@@ -201,34 +201,27 @@ try {
   await admin.getByText('公司名称已更新。', { exact: true }).waitFor()
   const deleteButton = admin.getByRole('button', { name: '删除 ' + renamedCompany })
   await deleteButton.click()
-  await admin.getByText(/暂无法核实寄件引用/).waitFor()
-  await screenshot(admin, 'UI-001-10-寄件引用未接入')
-  await admin.getByRole('button', { name: '返回清单' }).click()
-  assert.ok(await deleteButton.isVisible())
-
-  // 仅替换预查响应以验证引用阻止和确认取消的前端状态。
-  let hasReference = true
-  await admin.route('**/deletion-check', async route => {
-    await route.fulfill({
-      status: hasReference ? 409 : 200,
-      headers: { 'Access-Control-Allow-Origin': base, 'Access-Control-Allow-Credentials': 'true' },
-      json: hasReference
-        ? { code: 'CONFLICT', message: '该公司已有收件业务引用，已保留公司', data: null }
-        : { code: 'OK', message: '成功', data: { confirmation: 'fixture-only' } },
-    })
-  })
-  await deleteButton.click()
-  await admin.getByText('该公司已有收件业务引用，已保留公司').waitFor()
-  await screenshot(admin, 'UI-001-10-引用阻止界面夹具')
-  await admin.getByRole('button', { name: '返回清单' }).click()
-  hasReference = false
-  await deleteButton.click()
   const dialog = admin.getByRole('dialog', { name: '确认删除快递公司' })
   await dialog.waitFor()
-  await screenshot(admin, 'UI-001-11-确认界面夹具')
+  await screenshot(admin, 'UI-001-11-确认删除')
   await dialog.getByRole('button', { name: '取消', exact: true }).click()
   assert.ok(await deleteButton.isVisible())
-  await admin.unroute('**/deletion-check')
+
+  // 取消后用工作人员会话实际入库，再次预查必须识别新产生的收件引用。
+  const options = await other.request.get(apiBase + '/inbounds/options')
+  assert.equal(options.status(), 200)
+  const company = (await options.json()).data.companies.find(c => c.companyName === renamedCompany)
+  assert.ok(company)
+  const inbound = await other.request.post(apiBase + '/inbounds', { data: {
+    submissionId: 'company-' + runId, companyId: company.companyId, trackingNo: 'COMPANY-' + runId,
+    receiverName: '验收样例', receiverPhone: newPhone, locationCode: 'A-1',
+  } })
+  assert.equal(inbound.status(), 201)
+  await deleteButton.click()
+  await admin.getByText('该公司已有收件业务引用，已保留公司').waitFor()
+  await screenshot(admin, 'UI-001-10-收件引用阻止')
+  await admin.getByRole('button', { name: '返回清单' }).click()
+  assert.ok(await deleteButton.isVisible())
 
   await admin.getByRole('link', { name: '存放位置', exact: true }).click()
   await admin.getByText('12个区 · 72个固定层位').waitFor()
@@ -245,7 +238,7 @@ try {
   await admin.setViewportSize({ width: 1440, height: 1000 })
   await screenshot(admin, 'UI-001-12')
   assert.deepEqual(pageErrors, [])
-  console.log('Edge验收通过：UI-001-01～12；UI-001-10引用阻止和11确认取消使用浏览器预查夹具；其余通过真实接口。')
+  console.log('Edge验收通过，UI-001-01～12含真实收件引用阻止及删除确认取消。')
 } finally {
   await browser.close()
 }

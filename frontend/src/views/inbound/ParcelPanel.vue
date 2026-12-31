@@ -49,15 +49,12 @@ function load() {
     }
   })
 }
-function refresh(message?: string) {
-  seenVersion = undefined
-  emit('refresh', message)
-}
-function changed(message: string) {
+function reloadDetail(message: string, saved: boolean) {
   saving.value = false
   mode.value = 'detail'
-  notice.value = message
-  refresh(message)
+  notice.value = saved ? message : '本次操作未保存。' + message
+  seenVersion = undefined
+  emit('refresh', saved ? message : undefined)
   load()
 }
 onMounted(load)
@@ -76,7 +73,7 @@ onMounted(load)
         <div><dt>收件人姓名</dt><dd>{{ row.receiverName }}</dd></div>
         <div><dt>收件手机号</dt><dd>{{ row.receiverPhone }}</dd></div>
         <div><dt>存放位置</dt><dd>{{ row.locationCode }}</dd></div>
-        <div v-if="staff && detail.pickupCode"><dt>取件码</dt><dd>{{ detail.pickupCode }}</dd></div>
+        <div v-if="staff && pending && detail.pickupCode"><dt>取件码</dt><dd>{{ detail.pickupCode }}</dd></div>
         <div><dt>归属</dt><dd>{{ row.linkStatus }} {{ staff ? detail.studentNo : '' }}</dd></div>
         <div v-if="detail.linkMethod"><dt>{{ detail.linkMethod }}</dt><dd>{{ shanghai(detail.linkedAt) }} {{ detail.linkedBy }}</dd></div>
         <div><dt>到站时间</dt><dd>{{ shanghai(row.arrivedAt) }}</dd></div>
@@ -97,7 +94,8 @@ onMounted(load)
         </dl>
       </template>
       <ParcelForm v-if="staff && mode !== 'detail'" :key="mode" :mode="mode" :detail="detail" :done="done"
-        @busy="saving = $event" @changed="changed" @stale="refresh()" @reload="change('detail'); load()" @change="change" />
+        @busy="saving = $event" @changed="reloadDetail($event, true)" @stale="reloadDetail($event, false)"
+        @reload="change('detail'); load()" @change="change" />
       <div v-else-if="staff" class="actions">
         <button v-if="linkable" class="quiet" @click="change('link')">补关联</button>
         <button class="quiet" @click="change('correct')">{{ done ? '追加说明' : '记录更正' }}</button>

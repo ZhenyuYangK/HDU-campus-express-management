@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { verifyIntake } from './req002.intake.mjs'
+import { verifyRefusal } from './req002.refusal.mjs'
 import { mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { chromium, request } from 'playwright-core'
@@ -223,41 +224,7 @@ try {
   await btn('保存入库').click()
   await page.getByText('入库成功 · 已关联').waitFor()
   assert.notEqual(await page.locator('.pickup-label strong').innerText(), code)
-  // REQ-003 has no implementation yet. Only this section uses a fixture for the student history.
-  const no = await page.locator('.pickup-label div').last().innerText()
-  const headers = { 'Access-Control-Allow-Origin': base, 'Access-Control-Allow-Credentials': 'true' }
-  let posted = false
-  const detailUrl = api + 'inbounds/' + no
-  const startUrl = detailUrl + '/refusals/JS-ACTIVE/returns'
-  await page.route(detailUrl, async route => {
-    const response = await route.fetch()
-    const json = await response.json()
-    json.data.record.packageStatus = 'REFUSED_PENDING_RETURN'
-    json.data.studentHistoryAvailable = true
-    json.data.refusals = [
-      { requestNo: 'JS-OLD', status: 'WITHDRAWN', requestedAt: '2026-12-01T12:00:00+08:00' },
-      { requestNo: 'JS-ACTIVE', status: 'PENDING_RETURN', requestedAt: '2026-12-02T12:00:00+08:00' },
-    ]
-    await route.fulfill({ response, json })
-  })
-  await page.route(startUrl, async route => {
-    const body = route.request().postDataJSON()
-    posted = body.returnReason === '学生拒收' && body.version === 0 && !!body.submissionId
-    await route.fulfill({ status: 409, headers, json: {
-      code: 'CONFLICT', message: '申请已撤回', data: null, requestId: 'fixture-only',
-    } })
-  })
-  await btn('详情', page.getByRole('row').filter({hasText:no})).click()
-  await btn('开始退件', dialog).click()
-  await dialog.getByText('拒收申请 JS-ACTIVE').waitFor()
-  await label('退件去向').selectOption({label: '退回寄件人'})
-  await btn('确认开始退件', dialog).click()
-  await dialog.getByText('申请已撤回').waitFor()
-  assert.ok(posted)
-  await close()
-  await page.unroute(detailUrl)
-  await page.unroute(startUrl)
-  console.log('学生拒收选取当前申请与撤回冲突提示通过（浏览器夹具）')
+  await verifyRefusal({ page, api, student, fixture, btn, label, dialog, close })
   // Real requests from two independent staff sessions. No intercepted routes in this section.
   const peer = await request.newContext({ baseURL: api })
   try {
@@ -306,8 +273,6 @@ try {
     const stale = page.waitForResponse(r => r.url().endsWith('/corrections'))
     await btn('保存更正').click()
     assert.equal((await stale).status(), 409)
-    await dialog.getByText('记录发生变化，请刷新').waitFor()
-    await btn('重新核对').click()
     await dialog.getByText('C-1 → C-3').waitFor()
     assert.ok(!(await dialog.innerText()).includes('旧页面提交'))
     await close()
@@ -323,7 +288,7 @@ try {
       field: 'locationCode', value: 'C-4', reason: '第二次核对', submissionId: 'race-2', version: 1,
     } })).status(), 201)
     await btn('保存更正').click()
-    await dialog.getByText('记录发生变化，请刷新').waitFor()
+    await dialog.getByText('C-3 → C-4').waitFor()
     await close()
     await oldest.getByText('C-4', { exact: true }).waitFor()
     await btn('查询').click()
