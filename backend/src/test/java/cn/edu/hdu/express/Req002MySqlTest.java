@@ -893,4 +893,59 @@ class Req002MySqlTest {
                 .isEqualTo("RETURNING");
         send(staff, "/returns/" + no + "/completion", done, 200);
     }
+
+    @Test
+    void returnTimeBoundariesAndSource() throws Exception {
+        // 与到站日错开，让错误地按到站时间或开始时间筛选也能被识别。
+        for (String key : List.of("A", "B", "C")) {
+            closeManual(create("WINDOW-" + key, A));
+        }
+        assertThat(db.update("""
+                UPDATE inbound_record i JOIN return_record r ON i.inbound_id=r.inbound_id
+                SET i.arrived_at='2024-02-27 12:00:00',
+                    r.started_at=CASE i.tracking_no
+                        WHEN 'WINDOW-A' THEN '2024-02-28 23:59:59'
+                        WHEN 'WINDOW-B' THEN '2024-02-29 00:00:00'
+                        ELSE '2024-03-01 00:00:00' END,
+                    r.completed_at=CASE i.tracking_no
+                        WHEN 'WINDOW-A' THEN '2024-02-29 00:00:00'
+                        WHEN 'WINDOW-B' THEN '2024-02-29 23:59:59'
+                        ELSE '2024-03-01 00:00:00' END
+                WHERE i.tracking_no IN ('WINDOW-A','WINDOW-B','WINDOW-C')
+                """)).isPositive();
+        String query = "/inbounds?keyword=WINDOW-&startDate=2024-02-29&endDate=2024-02-29"
+                + "&packageStatus=RETURNED&timeField=";
+        for (var user : List.of(staff, admin)) {
+            var started = send(user, query + "startedAt&returnSource=人工异常", null, 200);
+            assertThat(started.required("total").asInt()).isOne();
+            assertThat(started.at("/items/0/trackingNo").asText()).isEqualTo("WINDOW-B");
+            var completed = send(user, query + "completedAt&returnSource=人工异常", null, 200);
+            assertThat(completed.required("total").asInt()).isEqualTo(2);
+            assertThat(completed.at("/items/0/trackingNo").asText()).isEqualTo("WINDOW-B");
+            assertThat(completed.at("/items/1/trackingNo").asText()).isEqualTo("WINDOW-A");
+            var excluded = send(user, query + "completedAt&returnSource=学生拒收", null, 200);
+            assertThat(excluded.required("total").asInt()).isZero();
+        }
+    }
+
+    @Test
+    void duplicateAuditActorAndTime() throws Exception {
+        String path = create("AUDIT-CONFIRM", A);
+        var before = send(staff, path, null, 200);
+        for (boolean same : List.of(true, false)) {
+            var result = send(other, path + "/duplicate-confirmations", Map.of(
+                    "submissionId", UUID.randomUUID().toString(), "companyId", "1",
+                    "trackingNo", "AUDIT-CONFIRM", "isDuplicate", same), 201);
+            var saved = db.queryForMap("""
+                    SELECT a.account_no,d.confirmed_at
+                    FROM inbound_duplicate_confirmation d JOIN account a ON a.account_id=d.confirmed_by
+                    JOIN inbound_record i ON i.inbound_id=d.inbound_id
+                    WHERE i.tracking_no='AUDIT-CONFIRM' AND d.is_duplicate=?
+                    """, same);
+            assertThat(saved.get("account_no")).isEqualTo("staff002");
+            assertThat(saved.get("confirmed_at")).isEqualTo(
+                    java.time.OffsetDateTime.parse(result.required("eventTime").asText()).toLocalDateTime());
+        }
+        assertThat(send(staff, path, null, 200)).isEqualTo(before);
+    }
 }
