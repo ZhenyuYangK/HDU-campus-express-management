@@ -202,6 +202,7 @@ function nextParcel() {
         <div><dt>存放位置</dt><dd>{{ displayed.locationCode }}</dd></div>
         <div><dt>到站时间</dt><dd>{{ shanghai(displayed.arrivedAt) }}</dd></div>
         <div><dt>当前状态</dt><dd>{{ statuses[displayed.packageStatus] }}</dd></div>
+        <div><dt>归属</dt><dd>{{ displayed.linkStatus }}</dd></div>
       </dl>
       <p>{{ closed ? '请核对实物，确认这是否为同一包裹的上一次入库。' : '两种核对结论均不新增入库。若信息有误，请先更正。' }}</p>
       <p v-if="message || fields.trackingNo" class="error" role="alert">{{ message || fields.trackingNo }}</p>

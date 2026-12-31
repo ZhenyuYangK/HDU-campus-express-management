@@ -155,6 +155,10 @@ function save() {
         <p v-if="preview" class="notice" role="status">绑定手机号一致。请核对学生姓名 {{ preview.maskedName }} 和学号 {{ studentNo }}。</p>
       </template>
       <template v-else-if="mode === 'start' && !blocked">
+        <p class="notice">
+          请核对实物、收件信息和退件原因。信息不一致时，请先更正记录。
+          <button type="button" class="text-action" @click="emit('change', 'correct')">更正记录</button>
+        </p>
         <div v-if="refused && request" class="notice">
           <strong>拒收申请 {{ request.requestNo }}</strong>
           <div>{{ shanghai(request.requestedAt) }} {{ request.reason }}</div>
