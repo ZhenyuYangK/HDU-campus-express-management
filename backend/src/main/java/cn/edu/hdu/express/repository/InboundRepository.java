@@ -240,6 +240,10 @@ public class InboundRepository {
                 where.append(" OR i.tracking_no LIKE ?");
                 args.add(pattern.toUpperCase(Locale.ROOT));
             }
+            if (f.keyword.matches("(?i)TJ[0-9]{14}")) {
+                where.append(" OR r.return_no=?");
+                args.add(f.keyword.toUpperCase(Locale.ROOT));
+            }
             if (f.keyword.matches("[0-9]{1,11}")) {
                 where.append(" OR i.receiver_phone LIKE ?");
                 args.add(pattern);
@@ -248,15 +252,35 @@ public class InboundRepository {
         }
         long count =
                 db.queryForObject("SELECT COUNT(*) " + FROM + where, Long.class, args.toArray());
-        String order =
-                f.pending
-                        ? " ORDER BY i.arrived_at,i.inbound_id"
-                        : " ORDER BY i.arrived_at DESC,i.inbound_id DESC";
+        String order = " ORDER BY i.arrived_at DESC,i.inbound_id DESC";
+        if (f.pending) {
+            order = " ORDER BY i.arrived_at,i.inbound_id";
+        } else if ("completedAt".equals(f.timeField)) {
+            order = " ORDER BY r.completed_at DESC,i.arrived_at DESC,i.inbound_id DESC";
+        }
         args.add(f.size);
         args.add((long) (f.page - 1) * f.size);
         return new Matches(
                 db.query(SELECT + where + order + " LIMIT ? OFFSET ?", this::map, args.toArray()),
                 count);
+    }
+
+    // 当前归属会被手机号更正覆盖。按原始成功回执读取，重放同一提交不会增加历史。
+    public List<LinkEvent> linkHistory(String inboundNo) {
+        return db.query(
+                """
+                SELECT s.operation, a.account_no, s.receipt->>'$.linkStatus' AS link_status,
+                       s.receipt->>'$.eventTime' AS event_time
+                FROM inbound_submission s JOIN account a ON a.account_id=s.operator_id
+                WHERE s.operation IN ('register','link') AND s.receipt->>'$.inboundNo'=?
+                ORDER BY CAST(s.receipt->>'$.version' AS UNSIGNED)
+                """,
+                (rs, n) -> new LinkEvent(
+                        "register".equals(rs.getString("operation")) ? "自动匹配" : "人工补关联",
+                        rs.getString("link_status"),
+                        rs.getString("account_no"),
+                        OffsetDateTime.parse(rs.getString("event_time"))),
+                inboundNo);
     }
 
     public List<History> history(Parcel p, boolean staff) {

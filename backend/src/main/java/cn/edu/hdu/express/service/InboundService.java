@@ -111,20 +111,23 @@ public class InboundService {
                             info.startedBy(),
                             info.completedAt(),
                             info.completedBy());
-        String phone = r.receiverPhone();
         return new Row(
                 r.inboundNo(),
                 r.companyId(),
                 r.companyName(),
                 r.trackingNo(),
                 mask(r.receiverName()),
-                phone.substring(0, 3) + "****" + phone.substring(7),
+                maskedPhone(r.receiverPhone()),
                 r.locationCode(),
                 r.packageStatus(),
                 r.linkStatus(),
                 r.arrivedAt(),
                 r.version(),
                 info);
+    }
+
+    private static String maskedPhone(String phone) {
+        return phone.substring(0, 3) + "****" + phone.substring(7);
     }
 
     @Transactional(readOnly = true)
@@ -159,7 +162,8 @@ public class InboundService {
     public Detail detail(Principal actor, String no) {
         boolean staff =
                 sessions.require(actor, false, false, Role.admin, Role.staff).role() == Role.staff;
-        Parcel p = records.find(no, false);
+        String inboundNo = no.startsWith("TJ") ? records.inboundForReturn(no) : no;
+        Parcel p = records.find(inboundNo, false);
         var port = students.getIfAvailable();
         var history = port == null ? null : Objects.requireNonNull(port.history(p.id()));
         List<Refusal> refusals =
@@ -186,6 +190,7 @@ public class InboundService {
                 p.method(),
                 p.linked(),
                 p.linkedBy(),
+                staff ? records.linkHistory(inboundNo) : null,
                 records.history(p, staff),
                 refusals,
                 history == null ? null : history.pickedUpAt(),
@@ -290,6 +295,7 @@ public class InboundService {
                 student != null,
                 student == null ? null : student.id(),
                 student == null ? null : mask(student.name()),
+                input.studentNo() != null ? maskedPhone(student.phone()) : null,
                 p.row().version());
     }
 
